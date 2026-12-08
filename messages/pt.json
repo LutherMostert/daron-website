@@ -167,7 +167,8 @@
     "metaTitle": "Abastecimento naval e provisões em Walvis Bay",
     "quoteButton": "Enviar a lista de abastecimento",
     "quoteContext": "Abastecimento do navio",
-    "quoteTemplate": "Navio e hora prevista de chegada:\nLocal e prazo de entrega:\nArtigos, quantidades e unidades:\nCódigos IMPA ou especificações, se disponíveis:\nAlternativas aceitáveis:"
+    "quoteTemplate": "Lista de abastecimento: anexe o ficheiro Excel ou PDF, ou indique os artigos abaixo.\n\nNavio e hora prevista de chegada:\nLocal e prazo de entrega:\nArtigos, quantidades e unidades:\nCódigos IMPA ou especificações, se disponíveis:\nAlternativas aceitáveis:",
+    "quoteHint": "Já tem uma lista? Anexe o ficheiro Excel ou PDF ao e-mail."
   },
   "Nav": {
     "home": "Início",

@@ -167,7 +167,8 @@
     "metaTitle": "Avitaillement et vivres à Walvis Bay",
     "quoteButton": "Envoyer ma liste d’avitaillement",
     "quoteContext": "Avitaillement du navire",
-    "quoteTemplate": "Navire et heure prévue d’arrivée :\nLieu et délai de livraison :\nArticles, quantités et unités :\nCodes IMPA ou spécifications, si disponibles :\nÉquivalents acceptés :"
+    "quoteTemplate": "Liste d’avitaillement : joignez votre fichier Excel ou PDF, ou indiquez les articles ci-dessous.\n\nNavire et heure prévue d’arrivée :\nLieu et délai de livraison :\nArticles, quantités et unités :\nCodes IMPA ou spécifications, si disponibles :\nÉquivalents acceptés :",
+    "quoteHint": "Vous avez déjà une liste ? Joignez votre fichier Excel ou PDF au courriel."
   },
   "Nav": {
     "home": "Accueil",

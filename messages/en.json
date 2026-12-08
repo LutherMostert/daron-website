@@ -167,7 +167,8 @@
     "metaTitle": "Ship stores & provisions in Walvis Bay",
     "quoteButton": "Email your vessel’s stores list",
     "quoteContext": "Vessel stores",
-    "quoteTemplate": "Vessel and ETA:\nDelivery point and deadline:\nItems, quantities and units:\nIMPA codes or specifications, if available:\nAcceptable alternatives:"
+    "quoteTemplate": "Stores list: attach your Excel workbook or PDF, or list the items below.\n\nVessel and ETA:\nDelivery point and deadline:\nItems, quantities and units:\nIMPA codes or specifications, if available:\nAcceptable alternatives:",
+    "quoteHint": "Already have a stores list? Attach your Excel workbook or PDF to the email."
   },
   "Nav": {
     "home": "Home",

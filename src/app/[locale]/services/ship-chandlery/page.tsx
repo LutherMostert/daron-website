@@ -113,6 +113,7 @@ export default async function ShipChandleryPage({
         <QuoteLink className="premium-button" context={t("quoteContext")} emailBody={t("quoteTemplate")}>
           {t("quoteButton")} <span aria-hidden="true">→</span>
         </QuoteLink>
+        <p className="mt-3 text-sm text-white/90">{t("quoteHint")}</p>
       </PageHero>
 
       <section className="bg-white py-20 sm:py-24">
