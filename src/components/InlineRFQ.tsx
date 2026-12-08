@@ -19,6 +19,8 @@ type Props = {
   heading?: string;
   body?: string;
   whatsappText?: string;
+  emailContext?: string;
+  emailBody?: string;
 };
 
 export function InlineRFQ({
@@ -26,6 +28,8 @@ export function InlineRFQ({
   heading,
   body,
   whatsappText,
+  emailContext,
+  emailBody,
 }: Props) {
   const t = useTranslations("InlineRFQ");
   const resolvedHeading = heading ?? t("defaultHeading");
@@ -73,6 +77,8 @@ export function InlineRFQ({
             </div>
             <QuoteLink
               className="premium-button order-1 justify-center"
+              context={emailContext}
+              emailBody={emailBody}
             >
               {t("contactCta")}
             </QuoteLink>

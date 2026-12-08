@@ -106,9 +106,14 @@ export default async function CategoryPage({ params }: { params: Params }) {
         intro={c.intro}
         image={{ src: meta.image, alt: meta.imageAlt[loc] }}
       >
-        <QuoteLink className="premium-button" context={c.title}>
+        <QuoteLink className="premium-button" context={c.title} emailBody={c.rfqEmailBody}>
           {c.rfqHeading} →
         </QuoteLink>
+        {c.rfqEmailBody && (
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">
+            {c.rfqBody}
+          </p>
+        )}
       </PageHero>
 
       <section className="bg-white py-20 sm:py-24">
@@ -179,7 +184,13 @@ export default async function CategoryPage({ params }: { params: Params }) {
         </Container>
       </section>
 
-      <InlineRFQ variant="navy" heading={c.rfqHeading} body={c.rfqBody} />
+      <InlineRFQ
+        variant="navy"
+        heading={c.rfqHeading}
+        body={c.rfqBody}
+        emailContext={c.rfqEmailBody ? c.title : undefined}
+        emailBody={c.rfqEmailBody}
+      />
 
       <JsonLd id={`ld-${category}-breadcrumb`} data={breadcrumb} />
       <JsonLd id={`ld-${category}-service`} data={serviceLd} />

@@ -35,6 +35,8 @@ export type CategoryContent = {
   faqs: Faq[];
   rfqHeading: string;
   rfqBody: string;
+  /** Optional service-specific text for the tracked email quote link. */
+  rfqEmailBody?: string;
   serviceType: string;
   brand?: { name: string; url: string };
 };
@@ -111,7 +113,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "Do you supply protective coatings for mining and industry?", a: "Yes. Hempel protective, anticorrosive and passive-fire-protection coatings are supplied for mining, energy, infrastructure and industrial steel across Namibia." },
       ],
       rfqHeading: "Send your coating requirement",
-      rfqBody: "Attach the specification, product list or scope of work. Include surface area, vessel or asset and delivery date if known.",
+      rfqBody: "Tell us the product or coating specification if known, application, area, quantity and unit, delivery port and required date. Attach the coating schedule or scope in Excel or PDF.",
+      rfqEmailBody: "Please quote the following marine paint or coating requirement.\n\nProduct or specification (if known):\nVessel or asset:\nApplication and substrate:\nArea to be coated:\nQuantity and unit:\nDelivery port or location:\nRequired date:\n\nI will attach the coating schedule or scope as an Excel file or PDF if available.",
       serviceType: "Marine paint and protective coatings supply",
       brand: { name: "Hempel", url: "https://www.hempel.com" },
     },
@@ -202,7 +205,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "How do I order provisions?", a: "Email your provision list (IMPA codes welcome) to dnoperations@daron-group.com or send it to our operations team on WhatsApp. Offshore RFQs are handled 24/7." },
       ],
       rfqHeading: "Send your provision list",
-      rfqBody: "Attach the provision or stores list with vessel name, ETA, port or anchorage and delivery window.",
+      rfqBody: "Send the vessel, port or anchorage, ETA and delivery window. List items with quantities and pack sizes, and flag acceptable alternatives. Attach your Excel or PDF list.",
+      rfqEmailBody: "Please quote the following vessel provisions requirement.\n\nVessel:\nPort or anchorage:\nETA:\nDelivery window or deadline:\nItems, quantities and pack sizes:\nAcceptable alternatives:\n\nI will attach the provision list as an Excel file or PDF if available.",
       serviceType: "Ship provisions supply",
     },
   },
@@ -248,7 +252,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "Fornecem revestimentos de proteção para mineração e indústria?", a: "Sim. Os revestimentos Hempel de proteção, anticorrosivos e contra incêndio são fornecidos para mineração, energia, infraestrutura e aço industrial em toda a Namíbia." },
       ],
       rfqHeading: "Envie o seu pedido de revestimentos",
-      rfqBody: "Anexe a especificação, lista de produtos ou âmbito de trabalho. Indique a área, o navio ou equipamento e a data de entrega, se conhecidos.",
+      rfqBody: "Indique o produto ou a especificação, se conhecidos, a aplicação, a área, a quantidade e a unidade, o porto de entrega e a data pretendida. Anexe o plano de pintura ou âmbito em Excel ou PDF.",
+      rfqEmailBody: "Solicito uma cotação para o seguinte fornecimento de tinta ou revestimento marítimo.\n\nProduto ou especificação (se conhecido):\nNavio ou equipamento:\nAplicação e substrato:\nÁrea a revestir:\nQuantidade e unidade:\nPorto/local de entrega:\nData pretendida:\n\nAnexarei o plano de pintura ou âmbito de trabalho em Excel ou PDF, se disponível.",
       serviceType: "Fornecimento de tintas marítimas e revestimentos de proteção",
       brand: { name: "Hempel", url: "https://www.hempel.com" },
     },
@@ -339,7 +344,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "Como encomendo provisões?", a: "Envie a lista (códigos IMPA são bem-vindos) para dnoperations@daron-group.com ou para a equipa de operações por WhatsApp. Pedidos offshore são tratados 24/7." },
       ],
       rfqHeading: "Envie a sua lista de provisões",
-      rfqBody: "Anexe a lista com nome do navio, ETA, porto ou fundeadouro e janela de entrega.",
+      rfqBody: "Indique o navio, porto ou fundeadouro, ETA e janela de entrega. Liste os artigos com quantidades e tamanhos das embalagens e indique alternativas aceitáveis. Anexe a lista em Excel ou PDF.",
+      rfqEmailBody: "Solicito uma cotação para o seguinte pedido de provisões para navio.\n\nNavio:\nPorto ou fundeadouro:\nETA:\nJanela ou prazo de entrega:\nArtigos, quantidades e tamanhos das embalagens:\nAlternativas aceitáveis:\n\nAnexarei a lista de provisões em Excel ou PDF, se disponível.",
       serviceType: "Fornecimento de provisões para navios",
     },
   },
@@ -385,7 +391,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "Fournissez-vous des revêtements de protection pour les mines et l'industrie ?", a: "Oui. Les revêtements Hempel de protection, anticorrosion et protection incendie sont fournis pour les mines, l'énergie, les infrastructures et l'acier industriel dans toute la Namibie." },
       ],
       rfqHeading: "Envoyer votre besoin en revêtements",
-      rfqBody: "Joignez la spécification, la liste de produits ou le descriptif. Indiquez la surface, le navire ou l'équipement et la date de livraison si connus.",
+      rfqBody: "Indiquez le produit ou la spécification si connus, l’application, la surface, la quantité et l’unité, le port de livraison et la date souhaitée. Joignez le plan de peinture ou le descriptif en Excel ou PDF.",
+      rfqEmailBody: "Merci de chiffrer le besoin suivant en peinture ou revêtement marin.\n\nProduit ou spécification (si connu) :\nNavire ou équipement :\nApplication et support :\nSurface à revêtir :\nQuantité et unité :\nPort ou lieu de livraison :\nDate souhaitée :\n\nJe joindrai le plan de peinture ou le descriptif en Excel ou PDF, si disponible.",
       serviceType: "Fourniture de peintures marines et revêtements de protection",
       brand: { name: "Hempel", url: "https://www.hempel.com" },
     },
@@ -476,7 +483,8 @@ const content: Record<Locale, Record<CategorySlug, CategoryContent>> = {
         { q: "Comment commander ?", a: "Envoyez votre liste (codes IMPA bienvenus) à dnoperations@daron-group.com ou à notre équipe opérations sur WhatsApp. Les demandes offshore sont traitées 24h/24." },
       ],
       rfqHeading: "Envoyer votre liste d'avitaillement",
-      rfqBody: "Joignez la liste avec le nom du navire, l'ETA, le port ou mouillage et la fenêtre de livraison.",
+      rfqBody: "Indiquez le navire, le port ou le mouillage, l’ETA et la fenêtre de livraison. Listez les articles, quantités et conditionnements, et signalez les équivalents acceptés. Joignez votre liste Excel ou PDF.",
+      rfqEmailBody: "Merci de chiffrer le besoin suivant en avitaillement du navire.\n\nNavire :\nPort ou mouillage :\nETA :\nFenêtre ou échéance de livraison :\nArticles, quantités et conditionnements :\nÉquivalents acceptés :\n\nJe joindrai la liste d’avitaillement au format Excel ou PDF, si disponible.",
       serviceType: "Avitaillement de navires",
     },
   },
