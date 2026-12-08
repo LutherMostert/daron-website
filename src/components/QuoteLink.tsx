@@ -6,10 +6,10 @@ import { usePathname } from "@/i18n/routing";
 import { useCatalogueEnquiry } from "@/lib/enquiry-browser";
 import { contact, site } from "@/lib/site";
 
-type Props = Omit<ComponentProps<"a">, "href"> & { context?: string };
+type Props = Omit<ComponentProps<"a">, "href"> & { context?: string; emailBody?: string };
 
 /** Open an email draft, retaining the page and any selected catalogue references. */
-export function QuoteLink({ context, children, ...props }: Props) {
+export function QuoteLink({ context, emailBody, children, ...props }: Props) {
   const locale = useLocale();
   const pathname = usePathname();
   const t = useTranslations("QuoteEmail");
@@ -19,7 +19,7 @@ export function QuoteLink({ context, children, ...props }: Props) {
   const subject = [t("subject"), context || (isKatradis ? "Katradis" : ""), site.name]
     .filter(Boolean).join(" | ");
   const pageUrl = `${site.url}${locale === "en" ? "" : `/${locale}`}${pathname}`;
-  const lines = [isKatradis ? brands("katradisWhatsapp") : t("body")];
+  const lines = [emailBody ?? (isKatradis ? brands("katradisWhatsapp") : t("body"))];
   if (context) lines.push(`${t("regarding")}: ${context}`);
   if (items.length) {
     lines.push(t("catalogues"));

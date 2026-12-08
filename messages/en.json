@@ -131,7 +131,7 @@
     "katradisLink": "Explore Katradis mooring ropes",
     "heroEyebrow": "Ship Chandlery · Walvis Bay",
     "heroTitle": "Ship Chandlery in Walvis Bay",
-    "heroIntro": "Daron Namibia (formerly Walvis Bay Ship Chandlers) is a full-service ship chandler in Walvis Bay — provisions, bonded, deck and engine stores, safety and technical supplies, delivered quayside, at anchorage and offshore. ISSA and IMPA listed.",
+    "heroIntro": "Daron Namibia, formerly Walvis Bay Ship Chandlers, supplies provisions, bonded stores, deck and engine stores, and safety equipment. Send your vessel’s ETA and delivery point so our team can check availability for your call.",
     "provideHeading": "What our chandlery covers",
     "areaHeading": "Serving Walvis Bay, Lüderitz and the Namibian coast",
     "areaBody": "From our warehousing at No. 31 Grand Avenue in the Walvis Bay Industrial Area, we supply vessels calling at Walvis Bay and support operations along the Namibian coast — with our own branded fleet, refrigerated and bonded storage, and customs clearance handled in-house.",
@@ -163,7 +163,11 @@
     "faq6A": "Daron is the Namibian distributor for Hempel marine and protective coatings and Orlichem marine chemicals, and supplies Honeywell and Blackline Safety gas detection, Katradis mooring ropes and Hammelmann high-pressure equipment.",
     "metaDescription": "Ship chandler in Walvis Bay since 2012 (formerly Walvis Bay Ship Chandlers). Provisions, bonded and technical stores delivered quayside, at anchor and offshore.",
     "faq7Q": "Do you supply vessels in Lüderitz?",
-    "faq7A": "Yes. Alongside Walvis Bay, Daron supplies vessels and offshore operations calling at Lüderitz, dispatched from our Walvis Bay warehouse with documentation and clearance handled in-house."
+    "faq7A": "Yes. Alongside Walvis Bay, Daron supplies vessels and offshore operations calling at Lüderitz, dispatched from our Walvis Bay warehouse with documentation and clearance handled in-house.",
+    "metaTitle": "Ship stores & provisions in Walvis Bay",
+    "quoteButton": "Email your vessel’s stores list",
+    "quoteContext": "Vessel stores",
+    "quoteTemplate": "Vessel and ETA:\nDelivery point and deadline:\nItems, quantities and units:\nIMPA codes or specifications, if available:\nAcceptable alternatives:"
   },
   "Nav": {
     "home": "Home",
@@ -1109,7 +1113,7 @@
   "PremiumHome": {
     "location": "Walvis Bay, Namibia",
     "title": "Ship chandler & marine supply in Walvis Bay.",
-    "intro": "When operations cannot wait: marine supply, technical procurement and offshore support. One experienced team, from your first requirement to the final delivery.",
+    "intro": "Calling at Walvis Bay? Send Daron your list of provisions, deck stores or engine spares and your vessel’s ETA. For offshore or shoreside requirements, include the delivery location and date.",
     "quote": "Request a quote",
     "explore": "Explore our work",
     "caption": "Daron fleet and team alongside Normand Energy · Walvis Bay",
@@ -1156,7 +1160,8 @@
     "serviceAlt": "Seven Borealis alongside in Walvis Bay",
     "projectAlt": "Container lift during quayside operations",
     "maintenanceAlt": "Before and after vessel coating refurbishment",
-    "heroAlt": "Daron trucks and team alongside Normand Energy in Walvis Bay"
+    "heroAlt": "Daron trucks and team alongside Normand Energy in Walvis Bay",
+    "storesLink": "Ship supplies for your port call"
   },
   "Growth": {
     "affiliation": "Part of Daron Group",

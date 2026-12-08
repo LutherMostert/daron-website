@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Container } from "@/components/Container";
 import { PageHero } from "@/components/PageHero";
+import { QuoteLink } from "@/components/QuoteLink";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
@@ -21,7 +22,7 @@ export async function generateMetadata({
   return buildMetadata({
     locale,
     path: "/services/ship-chandlery",
-    title: `${t("heroTitle")} — Marine Supplies & Provisions`,
+    title: t("metaTitle"),
     description: t("metaDescription"),
   });
 }
@@ -108,7 +109,11 @@ export default async function ShipChandleryPage({
         title={t("heroTitle")}
         intro={t("heroIntro")}
         image={{ src: "/images/site/man-loading-ship.jpg" }}
-      />
+      >
+        <QuoteLink className="premium-button" context={t("quoteContext")} emailBody={t("quoteTemplate")}>
+          {t("quoteButton")} <span aria-hidden="true">→</span>
+        </QuoteLink>
+      </PageHero>
 
       <section className="bg-white py-20 sm:py-24">
         <Container className="grid gap-12 md:grid-cols-[1.5fr_1fr] md:items-start">

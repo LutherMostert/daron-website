@@ -131,7 +131,7 @@
     "katradisLink": "Conhecer os cabos de amarração Katradis",
     "heroEyebrow": "Aprovisionamento naval · Walvis Bay",
     "heroTitle": "Aprovisionamento naval em Walvis Bay",
-    "heroIntro": "A Daron Namibia (antiga Walvis Bay Ship Chandlers) é um fornecedor naval completo em Walvis Bay — provisões, paióis alfandegados, de convés e de máquinas, segurança e abastecimentos técnicos, entregues no cais, no fundeadouro e offshore. Membro ISSA e IMPA.",
+    "heroIntro": "A Daron Namibia, anteriormente Walvis Bay Ship Chandlers, fornece provisões, artigos sob controlo aduaneiro, material de convés e de máquinas e equipamentos de segurança. Indique a hora prevista de chegada e o local de entrega para a nossa equipa verificar a disponibilidade.",
     "provideHeading": "O que o nosso aprovisionamento abrange",
     "areaHeading": "Ao serviço de Walvis Bay, Lüderitz e da costa da Namíbia",
     "areaBody": "A partir dos nossos armazéns no n.º 31 Grand Avenue, na zona industrial de Walvis Bay, abastecemos navios que escalam em Walvis Bay e apoiamos operações ao longo da costa namibiana — com frota própria, armazenagem refrigerada e alfandegada, e desembaraço aduaneiro tratado internamente.",
@@ -163,7 +163,11 @@
     "faq6A": "A Daron é o distribuidor namibiano das tintas marítimas e de proteção Hempel e dos químicos marítimos Orlichem, e fornece deteção de gás Honeywell e Blackline Safety, cabos de amarração Katradis e equipamento de alta pressão Hammelmann.",
     "metaDescription": "Ship chandler em Walvis Bay desde 2012 (antiga Walvis Bay Ship Chandlers). Provisões, paióis e sobressalentes entregues no cais, no fundeadouro e offshore.",
     "faq7Q": "Abastecem navios em Lüderitz?",
-    "faq7A": "Sim. Além de Walvis Bay, a Daron abastece navios e operações offshore que escalam Lüderitz, com expedição a partir do nosso armazém em Walvis Bay e documentação e despacho tratados internamente."
+    "faq7A": "Sim. Além de Walvis Bay, a Daron abastece navios e operações offshore que escalam Lüderitz, com expedição a partir do nosso armazém em Walvis Bay e documentação e despacho tratados internamente.",
+    "metaTitle": "Abastecimento naval e provisões em Walvis Bay",
+    "quoteButton": "Enviar a lista de abastecimento",
+    "quoteContext": "Abastecimento do navio",
+    "quoteTemplate": "Navio e hora prevista de chegada:\nLocal e prazo de entrega:\nArtigos, quantidades e unidades:\nCódigos IMPA ou especificações, se disponíveis:\nAlternativas aceitáveis:"
   },
   "Nav": {
     "home": "Início",
@@ -1109,7 +1113,7 @@
   "PremiumHome": {
     "location": "Walvis Bay, Namíbia",
     "title": "Ship chandler e abastecimento naval em Walvis Bay.",
-    "intro": "Quando as operações não podem esperar: abastecimento naval, fornecimentos técnicos e apoio offshore. Uma equipa experiente, do primeiro pedido à entrega final.",
+    "intro": "Vai fazer escala em Walvis Bay? Envie à Daron a lista de provisões, material de convés ou peças de máquinas e a hora prevista de chegada do navio. Para fornecimentos em terra ou ao largo, indique o local e a data de entrega.",
     "quote": "Pedir orçamento",
     "explore": "Conheça o nosso trabalho",
     "caption": "Frota e equipa Daron junto do Normand Energy · Walvis Bay",
@@ -1156,7 +1160,8 @@
     "serviceAlt": "Seven Borealis no cais de Walvis Bay",
     "projectAlt": "Elevação de um contentor no cais",
     "maintenanceAlt": "Antes e depois da renovação do revestimento de um navio",
-    "heroAlt": "Camiões e equipa Daron junto do Normand Energy em Walvis Bay"
+    "heroAlt": "Camiões e equipa Daron junto do Normand Energy em Walvis Bay",
+    "storesLink": "Abastecimento para a sua escala"
   },
   "Growth": {
     "affiliation": "Parte do Grupo Daron",

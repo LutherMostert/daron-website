@@ -30,7 +30,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Container className="premium-hero-inner"><div className="premium-hero-copy">
         <p className="premium-eyebrow">{t("location")}<span aria-hidden="true" /></p>
         <h1>{t("title")}</h1><p className="premium-lead">{t("intro")}</p>
-        <div className="premium-hero-actions"><QuoteLink className="premium-button">{t("quote")}<span aria-hidden="true">→</span></QuoteLink><Link href="/track-record" className="premium-text-link">{t("explore")} <span aria-hidden="true">↗</span></Link></div>
+        <div className="premium-hero-actions"><QuoteLink className="premium-button">{t("quote")}<span aria-hidden="true">→</span></QuoteLink><Link href="/services/ship-chandlery" className="premium-text-link">{t("storesLink")} <span aria-hidden="true">↗</span></Link></div>
       </div></Container>
       <figure className="premium-hero-photo"><Image src="/images/site/operations/daron-fleet-normand-energy.jpg" alt={t("heroAlt")} fill preload sizes="(max-width: 850px) 100vw, 58vw" /><figcaption>{t("caption")}</figcaption></figure>
     </section>
