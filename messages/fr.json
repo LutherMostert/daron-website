@@ -82,7 +82,50 @@
     "heroEyebrow": "FAQ",
     "heroTitle": "Questions fréquentes",
     "heroIntro": "Des réponses rapides sur ce que nous fournissons, la rapidité de nos devis, les marques que nous représentons et comment envoyer une demande. Encore une question ? Parlez à l'assistant IA de Daron.",
-    "talkCta": "Demander à l'assistant IA de Daron"
+    "talkCta": "Demander à l'assistant IA de Daron",
+    "metaTitle": "Questions sur l’avitaillement à Walvis Bay",
+    "items": {
+      "1": {
+        "q": "Que faut-il préciser pour obtenir un devis d’avitaillement à Walvis Bay ?",
+        "a": "Écrivez à {email} en indiquant le navire, le port, l’heure prévue d’arrivée, le délai de livraison et les articles demandés. Précisez les quantités, unités, codes IMPA ou spécifications et les équivalents acceptés. L’équipe confirmera disponibilité, prix et modalités de livraison."
+      },
+      "2": {
+        "q": "Que fournit Daron Namibia ?",
+        "a": "Depuis Walvis Bay, nous fournissons des vivres, du matériel de pont et de machine, des articles sous douane, des pièces techniques, des produits chimiques, des revêtements et des équipements de sécurité."
+      },
+      "3": {
+        "q": "Quel est le lien avec Walvis Bay Ship Chandlers ?",
+        "a": "L’entreprise a été fondée à Walvis Bay en 2012 sous le nom de Walvis Bay Ship Chandlers, avant de prendre le nom de Daron Namibia."
+      },
+      "4": {
+        "q": "Où êtes-vous situés et quels ports desservez-vous ?",
+        "a": "Notre entrepôt se trouve au 31 Grand Avenue, Industrial Area, à Walvis Bay. Pour une escale à Walvis Bay ou à Lüderitz, indiquez le lieu de livraison afin que notre équipe confirme les modalités."
+      },
+      "5": {
+        "q": "Quand recevrai-je mon devis ?",
+        "a": "Indiquez votre échéance dans votre demande. L’équipe vérifie les spécifications, les disponibilités et les conditions de livraison avant de confirmer le devis."
+      },
+      "6": {
+        "q": "Approvisionnez-vous les plateformes offshore ?",
+        "a": "Oui. Depuis Walvis Bay, notre équipe a notamment approvisionné les plateformes Deepsea Mira, Deepsea Bollsta et Deepsea Hercules."
+      },
+      "7": {
+        "q": "Pour quelles marques puis-je demander un devis ?",
+        "a": "Vous pouvez nous consulter notamment pour les peintures Hempel, les produits chimiques Orlichem et les instruments de détection de gaz Honeywell. Indiquez la référence ou l’application prévue."
+      },
+      "8": {
+        "q": "Comment obtenir les justificatifs de qualification du fournisseur ?",
+        "a": "Précisez les documents de qualification ou de sécurité alimentaire exigés par votre service achats lorsque vous contactez notre équipe."
+      },
+      "9": {
+        "q": "Pouvez-vous coordonner le stockage et la livraison à quai ?",
+        "a": "Précisez le type de marchandise, les conditions de stockage et le point de livraison. Notre équipe de Walvis Bay confirmera la logistique à prévoir."
+      },
+      "10": {
+        "q": "Qui est Don, l’assistant de Daron ?",
+        "a": "Don répond aux questions à partir des informations de Daron et transmet le contexte à l’équipe. Nos spécialistes confirment les prix, les disponibilités et les devis."
+      }
+    }
   },
   "ShipChandlery": {
     "katradisLink": "Découvrir les cordages d’amarrage Katradis",
@@ -212,7 +255,7 @@
   },
   "Meta": {
     "homeTitle": "Shipchandler et distributeur Hempel à Walvis Bay | Daron Namibia",
-    "homeDescription": "Daron Namibia (ex-Walvis Bay Ship Chandlers) : shipchandler, distributeur Hempel et fournisseur offshore à Walvis Bay depuis 2012. Devis rapides, 24/7.",
+    "homeDescription": "Daron Namibia fournit vivres, matériel de pont et de machine et peintures marines Hempel à Walvis Bay. Envoyez votre liste et votre ETA pour obtenir un devis.",
     "aboutTitle": "À propos",
     "aboutDescription": "Depuis 2012 à approvisionner navires, plateformes et industries à Walvis Bay. Découvrez l'histoire, l'équipe et les références de Daron Namibia.",
     "servicesTitle": "Services",

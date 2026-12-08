@@ -6,7 +6,7 @@ import { PageHero } from "@/components/PageHero";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
-import { faqs } from "@/lib/faq";
+import { contact } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -18,7 +18,7 @@ export async function generateMetadata({
   return buildMetadata({
     locale,
     path: "/faq",
-    title: `${t("heroTitle")} — Ship Supply, Chandlery & Logistics`,
+    title: t("metaTitle"),
     description: t("heroIntro"),
   });
 }
@@ -31,6 +31,12 @@ export default async function FaqPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Faq");
+
+  const values = { email: contact.emails.operations, whatsapp: contact.whatsapp.display };
+  const faqs = Object.keys(t.raw("items")).map((id) => ({
+    q: t(`items.${id}.q`),
+    a: t(`items.${id}.a`, values),
+  }));
 
   const faqLd = {
     "@context": "https://schema.org",

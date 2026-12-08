@@ -82,7 +82,50 @@
     "heroEyebrow": "FAQ",
     "heroTitle": "Perguntas frequentes",
     "heroIntro": "Respostas rápidas sobre o que fornecemos, a rapidez dos orçamentos, as marcas que representamos e como enviar um pedido de cotação. Ainda com dúvidas? Fale com o assistente de IA da Daron.",
-    "talkCta": "Pergunte ao assistente de IA da Daron"
+    "talkCta": "Pergunte ao assistente de IA da Daron",
+    "metaTitle": "Perguntas sobre abastecimento naval em Walvis Bay",
+    "items": {
+      "1": {
+        "q": "Que dados devo incluir num pedido de cotação para Walvis Bay?",
+        "a": "Envie para {email} o nome do navio, o porto, a previsão de chegada, o prazo de entrega e a lista de artigos. Indique quantidades, unidades, códigos IMPA ou especificações e alternativas aceitáveis. A equipa confirmará a disponibilidade, o preço e as condições de entrega."
+      },
+      "2": {
+        "q": "O que fornece a Daron Namibia?",
+        "a": "A partir de Walvis Bay, fornecemos provisões, material de convés e de máquinas, artigos sob controlo aduaneiro, peças técnicas, produtos químicos, revestimentos e equipamentos de segurança."
+      },
+      "3": {
+        "q": "Qual é a ligação à Walvis Bay Ship Chandlers?",
+        "a": "A empresa foi fundada em Walvis Bay em 2012 como Walvis Bay Ship Chandlers e posteriormente adotou o nome Daron Namibia."
+      },
+      "4": {
+        "q": "Onde estão sediados e que portos servem?",
+        "a": "O nosso armazém fica no número 31 da Grand Avenue, Industrial Area, em Walvis Bay. Para escalas em Walvis Bay ou Lüderitz, indique o local de entrega para a equipa confirmar as condições."
+      },
+      "5": {
+        "q": "Quando receberei a cotação?",
+        "a": "Indique o seu prazo no pedido. A equipa verifica as especificações, a disponibilidade e as condições de entrega antes de confirmar a cotação."
+      },
+      "6": {
+        "q": "Abastecem plataformas offshore?",
+        "a": "Sim. A nossa equipa já abasteceu as plataformas Deepsea Mira, Deepsea Bollsta e Deepsea Hercules a partir de Walvis Bay."
+      },
+      "7": {
+        "q": "Para que marcas posso pedir uma cotação?",
+        "a": "Pode consultar-nos sobre tintas Hempel, produtos químicos Orlichem e instrumentos de deteção de gases Honeywell, entre outros. Indique a referência ou a aplicação prevista."
+      },
+      "8": {
+        "q": "Como obtenho documentos de qualificação do fornecedor?",
+        "a": "Ao contactar a equipa, indique os documentos de qualificação ou de segurança alimentar exigidos pelo seu departamento de compras."
+      },
+      "9": {
+        "q": "Podem coordenar o armazenamento e a entrega no cais?",
+        "a": "Indique o tipo de carga, as condições de armazenamento e o ponto de entrega. A equipa de Walvis Bay confirmará a logística necessária."
+      },
+      "10": {
+        "q": "Quem é o Don, o assistente da Daron?",
+        "a": "O Don responde a perguntas com base nas informações da Daron e encaminha o pedido para a equipa. Os nossos especialistas confirmam os preços, a disponibilidade e as cotações."
+      }
+    }
   },
   "ShipChandlery": {
     "katradisLink": "Conhecer os cabos de amarração Katradis",
@@ -212,7 +255,7 @@
   },
   "Meta": {
     "homeTitle": "Ship Chandler e Distribuidor Hempel em Walvis Bay | Daron Namibia",
-    "homeDescription": "Daron Namibia (antiga Walvis Bay Ship Chandlers): ship chandler, distribuidor Hempel e fornecedor offshore em Walvis Bay desde 2012. Cotações em horas, 24/7.",
+    "homeDescription": "A Daron Namibia fornece provisões, material de convés e de máquinas e tintas marítimas Hempel em Walvis Bay. Envie a lista e a previsão de chegada para cotação.",
     "aboutTitle": "Sobre",
     "aboutDescription": "Desde 2012 a fornecer navios, plataformas e indústrias em Walvis Bay. Conheça a história, equipa e credenciais da Daron Namibia.",
     "servicesTitle": "Serviços",
