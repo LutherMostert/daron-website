@@ -33,7 +33,7 @@ export const site = {
   timezone: "Africa/Windhoek",
   // GA4 measurement ID (public by design — it ships in page HTML).
   // Must match the www.daron.com.na web data stream in Google Analytics.
-  gaMeasurementId: "G-WNGYQPLEEP",
+  gaMeasurementId: "G-9HK4TPT16K",
 } as const;
 
 const whatsappContacts = [

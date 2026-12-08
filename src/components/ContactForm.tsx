@@ -46,7 +46,10 @@ function ContactFormContent() {
       if (result.reference) setReference(result.reference);
       if (result.stored && !response.ok) { setStatus("stored"); finish(); return; }
       if (!response.ok || !result.ok) throw new Error(result.error || t("sendError"));
-      setStatus("success"); saveCatalogueEnquiry([]); trackEvent("RFQ_Submit_Success", { category: String(data.get("category") || "Unknown"), requestType, source: source || "direct" });
+      setStatus("success");
+      saveCatalogueEnquiry([]);
+      const eventName = requestType === "quote" ? "RFQ_Submit_Success" : "Enquiry_Submit_Success";
+      trackEvent(eventName, { category: String(data.get("category") || "Unknown"), requestType, source: source || "direct" });
       form.reset(); finish();
     } catch (error) {
       setStatus("error"); setError(error instanceof Error && error.name !== "TimeoutError" ? error.message : t("sendError")); finish();
