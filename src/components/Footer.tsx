@@ -35,7 +35,7 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 bg-[var(--color-navy)] text-white">
+    <footer className="border-t border-white/20 bg-[var(--color-navy-deep)] text-white">
       <Container className="py-14">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -54,7 +54,7 @@ export function Footer({
             <h2 className="font-[family-name:var(--font-poppins)] text-sm font-semibold uppercase tracking-wider text-[var(--color-accent)]">
               {t("sitemap")}
             </h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-4 columns-2 gap-x-6 space-y-2 text-sm md:columns-1 xl:columns-2">
               {categorySlugs.map((slug) => (
                 <li key={slug}><Link href={`/services/${slug}`} className="text-white/75 hover:text-white">{getCategory(slug, locale).navLabel}</Link></li>
               ))}

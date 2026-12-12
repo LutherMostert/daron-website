@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
+import "../field.css";
 
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -21,8 +22,8 @@ import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource/poppins/900.css";
-import "@fontsource/open-sans/400.css";
-import "@fontsource/open-sans/600.css";
+import "@fontsource/open-sans/latin-400.css";
+import "@fontsource/open-sans/latin-600.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -197,6 +198,10 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const tA11y = await getTranslations("A11y");
+  // Keep long editorial, supplier and insight copy on the server. Retain namespaces used by interactive controls.
+  const messages = await getMessages();
+  const interactive = new Set(["ChatWidget","Cookies","Nav","LanguageSwitcher","PremiumHome","Sticky","Growth","Intake","QuoteEmail","Brands","ShipChandlery","NotFound","Pipeline","InlineRFQ","Footer"]);
+  const labels = Object.fromEntries(Object.entries(messages).filter(([name]) => interactive.has(name)));
   const analyticsEnabled =
     process.env.VERCEL_ENV === "production" ||
     process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true";
@@ -215,7 +220,7 @@ export default async function LocaleLayout({
         >
           {tA11y("skipToContent")}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={labels}>
           <Header />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}

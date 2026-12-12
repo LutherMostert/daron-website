@@ -1,5 +1,5 @@
+import { Link } from "@/i18n/routing";
 import { QuoteLink } from "@/components/QuoteLink";
-import { WhatsAppLinks } from "@/components/WhatsAppLinks";
 import { HempelComparison } from "@/components/HempelComparison";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -35,6 +35,8 @@ export default async function DryDockPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const nav = await getTranslations("Nav");
+  const home = await getTranslations("PremiumHome");
   const t = await getTranslations("DryDock");
 
   const walvisOps = [
@@ -111,20 +113,19 @@ export default async function DryDockPage({
   ];
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/operations/daron-team-hempel-launch.jpg" }}
+        image={{ src: "/images/field/062.webp" }}
+        back={{ href: "/services", label: nav("services") }}
       >
-        <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
-          <WhatsAppLinks className="rounded-full bg-[var(--color-cta)] px-6 py-3 text-center text-base font-semibold text-[var(--color-cta-ink)] transition-colors hover:bg-[var(--color-cta-deep)]" />
-          <QuoteLink
-            className="rounded-full border border-white/30 px-6 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            {t("contactTeam")}
+        <div className="flex flex-wrap items-center gap-5">
+          <QuoteLink className="field-quote" context={t("heroEyebrow")}>
+            {t("sendSchedule")} →
           </QuoteLink>
+          <Link href="/services/coatings" className="field-back">{home("coatings")} →</Link>
         </div>
       </PageHero>
 
@@ -291,6 +292,6 @@ export default async function DryDockPage({
         heading={t("rfqHeading")}
         body={t("rfqBody")}
       />
-    </>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { QuoteLink } from "@/components/QuoteLink";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
-import { Link } from "@/i18n/routing";
+import { Link, getPathname } from "@/i18n/routing";
 import { contact, site } from "@/lib/site";
 import { getCategory } from "@/lib/category-pages";
 import { getPortCallContent } from "@/lib/port-call-content";
@@ -34,8 +34,11 @@ export default async function ShipChandleryPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const nav = await getTranslations("Nav");
   const t = await getTranslations("ShipChandlery");
   const tS = await getTranslations("Services");
+  const home = await getTranslations("PremiumHome");
+  const href = (path: string) => site.url + getPathname({ href: path, locale });
 
   const provide = [
     tS("p1Provide1"),
@@ -61,13 +64,13 @@ export default async function ShipChandleryPage({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${site.url}/services` },
+      { "@type": "ListItem", position: 1, name: nav("home"), item: href("/") },
+      { "@type": "ListItem", position: 2, name: nav("services"), item: href("/services") },
       {
         "@type": "ListItem",
         position: 3,
-        name: "Ship Chandlery in Walvis Bay",
-        item: `${site.url}/services/ship-chandlery`,
+        name: t("heroTitle"),
+        item: href("/services/ship-chandlery"),
       },
     ],
   };
@@ -75,8 +78,8 @@ export default async function ShipChandleryPage({
   const serviceLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Ship Chandlery — Walvis Bay",
-    serviceType: "Ship chandler",
+    name: t("heroTitle"),
+    serviceType: home("marine"),
     provider: {
       "@type": "Organization",
       "@id": `${site.url}/#organization`,
@@ -103,17 +106,18 @@ export default async function ShipChandleryPage({
   };
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
+        back={{ href: "/services", label: nav("services") }}
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/man-loading-ship.jpg" }}
+        image={{ src: "/images/field/045.webp" }}
       >
         <QuoteLink className="premium-button" context={t("quoteContext")} emailBody={t("quoteTemplate")}>
-          {t("quoteButton")} <span aria-hidden="true">→</span>
+          {home("quote")} <span aria-hidden="true">→</span>
         </QuoteLink>
-        <p className="mt-3 text-sm text-white/90">{t("quoteHint")}</p>
+        <p className="mt-3 text-sm text-white/90">{home("ctaBody")}</p>
       </PageHero>
 
       <section className="bg-white py-20 sm:py-24">
@@ -160,6 +164,9 @@ export default async function ShipChandleryPage({
                 <Link href="/brands/katradis" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{t("katradisLink")} &rarr;</Link>
               </li>
               <li>
+                <Link className="field-link" href="/track-record/alongside-walvis-bay">{nav("trackRecord")} →</Link>
+              </li>
+              <li>
                 <Link href="/port-call-checklist" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{getPortCallContent(locale).resourcesLink} &rarr;</Link>
               </li>
             </ul>
@@ -188,7 +195,6 @@ export default async function ShipChandleryPage({
                   {contact.phone.display}
                 </a>
               </p>
-              <p>Mon–Fri 08:00–17:00 CAT · Offshore RFQs handled 24/7 on WhatsApp</p>
             </address>
             <a
               href={mapsUrl}
@@ -279,6 +285,6 @@ export default async function ShipChandleryPage({
       <JsonLd id="ld-chandlery-breadcrumb" data={breadcrumb} />
       <JsonLd id="ld-chandlery-service" data={serviceLd} />
       <JsonLd id="ld-chandlery-faq" data={faqLd} />
-    </>
+    </div>
   );
 }

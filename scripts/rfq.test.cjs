@@ -103,9 +103,10 @@ function handler({storageFails=false,email=true,webhook=false}={}) {
   const captured={};
   const route=load('src/app/api/contact/route.ts',{
     '@/lib/rfq':rfq,
+    '@/lib/rfq-uploads':load('src/lib/rfq-uploads.ts',{'./rfq':rfq}),
     '@/lib/site':{contact:{emails:{operations:'operations@example.com'},phone:{display:'+264 81 000 0000'}}},
     '@/lib/rate-limit':{getClientIp:()=> 'test',checkRateLimit:async()=>({allowed:true})},
-    '@/lib/lead-store':{persistLead:async(kind,entry)=>{if(storageFails)throw Error('simulated outage'); captured.kind=kind;captured.entry=entry;return 'ENQ-TEST-123456';}},
+    '@/lib/lead-store':{recordReceipt:async()=>{},persistLead:async(kind,entry)=>{if(storageFails)throw Error('simulated outage'); captured.kind=kind;captured.entry=entry;return 'ENQ-TEST-123456';}},
     '@/lib/lead-notifications':{sendOperationsEmail:async args=>{captured.email=args;return email;},postSignedWebhook:async args=>{captured.webhook=args;return webhook;}}
   });
   return {post:route.POST,captured};
@@ -143,7 +144,7 @@ test('notification failure returns saved reference and stored state, not success
 });
 test('a 3.5 MB attachment survives durable storage, email and webhook, including partial delivery failure',async()=>{
   const h=handler({email:false,webhook:false});const form=new FormData();for(const [k,v]of Object.entries({...sample,requestType:'quote',category:'Other',message:''}))form.set(k,v);
-  const bytes=Buffer.alloc(3.5*1024*1024,32);bytes.write('%PDF-1.7\n');form.set('rfqFile',new File([bytes],'scope.pdf',{type:'application/pdf'}));
+  const bytes=Buffer.alloc(3.5*1024*1024,32);bytes.write('%PDF-1.7\n');bytes.write('%%EOF',bytes.length-5);form.set('rfqFile',new File([bytes],'scope.pdf',{type:'application/pdf'}));
   const response=await h.post(new Request('http://localhost/api/contact',{method:'POST',body:form}));assert.equal(response.status,503);
   assert.equal(Buffer.from(h.captured.entry.attachment.base64,'base64').length,bytes.length);
   assert.equal(h.captured.email.attachment.base64,h.captured.entry.attachment.base64);

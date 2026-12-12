@@ -1,198 +1,103 @@
-import { createHmac } from "node:crypto";
-import { persistLead } from "@/lib/lead-store";
+import { createHash, createHmac } from "node:crypto";
+import { persistLead, recordReceipt, reserveRfq } from "@/lib/lead-store";
 import { postSignedWebhook, sendOperationsEmail } from "@/lib/lead-notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contact } from "@/lib/site";
-import { parseContact, buildRfqEmail, MAX_FILE_BYTES, ACCEPTED_EXTENSIONS } from "@/lib/rfq";
+import { parseContact, buildRfqEmail } from "@/lib/rfq";
+import { IntakeError, MAX_REQUEST_BYTES, readSubmission } from "@/lib/rfq-uploads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Attachment = {
-  name: string;
-  type: string;
-  size: number;
-  base64: string;
-};
-
-function clean(value: unknown, max: number): string {
-  if (typeof value !== "string") return "";
-  return value.replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
+function fail(code: string, status: number, retryAfter?: number) {
+  return Response.json({ error: code }, {
+    status, headers: retryAfter ? { "Retry-After": String(retryAfter) } : undefined,
+  });
 }
 
-function extension(name: string) {
-  const lower = name.toLowerCase();
-  return ACCEPTED_EXTENSIONS.find((ext) => lower.endsWith(ext));
-}
-
-function beginsWith(bytes: Uint8Array, signature: number[]) {
-  return signature.every((value, index) => bytes[index] === value);
-}
-
-function contentMatchesExtension(bytes: Uint8Array, ext: string): boolean {
-  if (ext === ".pdf") return beginsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]);
-  if (ext === ".docx" || ext === ".xlsx") {
-    return (
-      beginsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) ||
-      beginsWith(bytes, [0x50, 0x4b, 0x05, 0x06]) ||
-      beginsWith(bytes, [0x50, 0x4b, 0x07, 0x08])
-    );
-  }
-  if (ext === ".doc" || ext === ".xls") {
-    return beginsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
-  }
-  if (ext === ".csv" || ext === ".txt") {
-    if (bytes.some((value) => value === 0)) return false;
-    try {
-      new TextDecoder("utf-8", { fatal: true }).decode(bytes.slice(0, 8192));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  return false;
+function result(reference: string, requestType: string, notified: boolean, duplicate = false) {
+  const receipt = { reference, requestType, stored: true, notified, duplicate };
+  // Accepted by the configured notification provider, never an inbox delivery claim.
+  return notified
+    ? Response.json({ ...receipt, ok: true })
+    : Response.json({
+        ...receipt, error: `Enquiry saved. Contact ${contact.emails.operations} with the reference.`,
+      }, { status: 503 });
 }
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length"));
-  if (contentLength > MAX_FILE_BYTES + 128 * 1024) return Response.json({ error: "Request is too large. Attach a file smaller than 4 MB." }, { status: 413 });
+  if (Number(request.headers.get("content-length")) > MAX_REQUEST_BYTES) return fail("size", 413);
+  if (request.headers.get("sec-fetch-site") === "cross-site") return fail("invalid", 403);
   const ip = getClientIp(request);
-  const limit = await checkRateLimit(`contact:${ip}`, { windowMs: 60 * 60 * 1000, max: 5 });
-  if (!limit.allowed) {
-    return Response.json(
-      { error: limit.unavailable ? `Enquiries are temporarily unavailable. Please email ${contact.emails.operations}.` : "Too many messages - please try again later." },
-      { status: limit.unavailable ? 503 : 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
-    );
+  try {
+    const limit = await checkRateLimit(`contact:${ip}`, { windowMs: 60 * 60 * 1000, max: 5 });
+    if (!limit.allowed) return fail(limit.unavailable ? "unavailable" : "rate", limit.unavailable ? 503 : 429, limit.retryAfterSeconds);
+  } catch {
+    return fail("unavailable", 503);
   }
 
-  const contentType = request.headers.get("content-type") || "";
-  let raw: Record<string, unknown> = {};
-  let attachment: Attachment | undefined;
-
-  if (contentType.includes("multipart/form-data")) {
-    let formData: FormData;
-    try {
-      formData = await request.formData();
-    } catch {
-      return Response.json({ error: "Invalid request." }, { status: 400 });
-    }
-
-    raw = {
-      requestType: formData.get("requestType"),
-      website: formData.get("website"),
-      firstName: formData.get("firstName"),
-      surname: formData.get("surname"),
-      company: formData.get("company"),
-      vessel: formData.get("vessel"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      deliveryPoint: formData.get("deliveryPoint"),
-      urgency: formData.get("urgency"),
-      category: formData.get("category"),
-      preferredContact: formData.get("preferredContact"),
-      message: formData.get("message"),
-      catalogueSelections: formData.get("catalogueSelections"),
-      sourceContext: formData.get("sourceContext"),
-      multiLocation: formData.get("multiLocation"),
-    };
-
-    const file = formData.get("rfqFile");
-    if (file instanceof File && file.size > 0) {
-      if (file.size > MAX_FILE_BYTES) {
-        return Response.json({ error: "File is too large - 4 MB maximum." }, { status: 413 });
-      }
-      const ext = extension(file.name);
-      if (!ext) {
-        return Response.json({ error: "Unsupported file type. Use Excel, PDF, Word, CSV or TXT." }, { status: 400 });
-      }
-
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (!contentMatchesExtension(bytes, ext)) {
-        return Response.json(
-          { error: "The attachment content does not match its file type. Please export it again and retry." },
-          { status: 400 },
-        );
-      }
-      attachment = {
-        name: clean(file.name, 160),
-        type: clean(file.type, 100),
-        size: file.size,
-        base64: Buffer.from(bytes).toString("base64"),
-      };
-    }
-  } else {
-    try {
-      raw = (await request.json()) as Record<string, unknown>;
-    } catch {
-      return Response.json({ error: "Invalid request." }, { status: 400 });
-    }
+  let submission;
+  try {
+    submission = await readSubmission(request);
+  } catch (error) {
+    return error instanceof IntakeError ? fail(error.code, error.status) : fail("invalid", 400);
   }
-
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return Response.json({ error: "Invalid request." }, { status: 400 });
-  if (raw.website) return Response.json({ error: "Invalid request." }, { status: 400 });
-  const parsed = parseContact(raw, Boolean(attachment));
-  if (!parsed.fields) return Response.json({ error: parsed.error }, { status: 400 });
+  const { raw, files } = submission;
+  if (raw.website) return fail("invalid", 400);
+  const key = raw.submissionId;
+  if (key !== undefined && (typeof key !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(key))) {
+    return fail("invalid", 400);
+  }
+  const parsed = parseContact(raw, files.length > 0);
+  if (!parsed.fields) return fail("fields", 400);
   const fields = parsed.fields;
-
   const timestamp = new Date().toISOString();
-  const entry = {
-    timestamp,
-    source: "daron-website:contact-form",
-    ...fields,
-    // Preserve the actual file, so a failed notification never loses the buyer's scope.
-    attachment,
-    ip,
-  };
-
+  const [attachment, ...additionalAttachments] = files;
+  // Keep the original single-file shape for integrations. Avoid duplicating
+  // the first attachment in the stored or signed payload.
+  const uploads = { attachment, additionalAttachments: additionalAttachments.length ? additionalAttachments : undefined };
+  const entry = { timestamp, source: "daron-website:contact-form", ...fields, ...uploads, ip };
+  const kind = fields.requestType === "quote" ? "contact" : "enquiry";
   let reference: string;
   try {
-    reference = await persistLead(fields.requestType === "quote" ? "contact" : "enquiry", entry);
-  } catch (error) {
-    console.error("[contact-lead] durable storage failed", error);
-    return Response.json(
-      { error: `We could not secure the RFQ. Please email ${contact.emails.operations} or call ${contact.phone.display}.` },
-      { status: 503 },
-    );
+    if (typeof key === "string") {
+      const digest = createHash("sha256").update(JSON.stringify([
+        key, fields, files.map(({ name, sha256 }) => [name, sha256]),
+      ])).digest("hex");
+      const saved = await reserveRfq(kind, entry, digest);
+      if (saved.duplicate) return result(saved.reference, fields.requestType, Boolean(saved.notified), true);
+      reference = saved.reference;
+    } else {
+      // Existing direct JSON and multipart clients without a browser form key.
+      reference = await persistLead(kind, entry);
+    }
+  } catch {
+    console.error("[contact-lead] storage did not confirm the request");
+    return fail("unavailable", 503);
   }
-  console.log("[contact-lead] stored", reference);
 
-  const { text, html, subject } = buildRfqEmail(fields, reference, timestamp, attachment);
-  const payload = JSON.stringify({
-    text,
-    reference,
-    attachment,
-    request: fields,
-  });
+  const { text, html, subject } = buildRfqEmail(fields, reference, timestamp, attachment, additionalAttachments);
+  const payload = JSON.stringify({ text, reference, ...uploads, request: fields });
   const secret = process.env.CHAT_LEAD_WEBHOOK_SECRET;
-  const signature = secret
-    ? `sha256=${createHmac("sha256", secret).update(payload).digest("hex")}`
-    : undefined;
-
-  const [emailDelivered, webhookDelivered] = await Promise.all([
+  const signature = secret ? `sha256=${createHmac("sha256", secret).update(payload).digest("hex")}` : undefined;
+  let providerMessageId: string | undefined;
+  const [email, hook] = await Promise.allSettled([
     sendOperationsEmail({
-      subject,
-      text,
-      html,
-      replyTo: fields.email,
-      attachment: attachment ? { name: attachment.name, base64: attachment.base64 } : undefined,
+      subject, text, html, replyTo: fields.email, ...uploads, reference,
+      accepted: id => { providerMessageId = id; },
     }),
-    postSignedWebhook({
-      url: process.env.CONTACT_WEBHOOK_URL || process.env.CHAT_LEAD_WEBHOOK_URL,
-      payload,
-      signature,
-    }),
+    postSignedWebhook({ url: process.env.CONTACT_WEBHOOK_URL || process.env.CHAT_LEAD_WEBHOOK_URL, payload, signature }),
   ]);
-
-  if (!emailDelivered && !webhookDelivered) {
-    return Response.json(
-      {
-        error: `Your RFQ was secured as ${reference}, but the operations notification could not be delivered. Please email ${contact.emails.operations} and quote this reference.`,
-        reference,
-        stored: true,
-      },
-      { status: 503 },
-    );
+  const emailAccepted = email.status === "fulfilled" && email.value;
+  const webhookAccepted = hook.status === "fulfilled" && hook.value;
+  try {
+    await recordReceipt(reference, {
+      checkedAt: new Date().toISOString(), emailAccepted, webhookAccepted, providerMessageId,
+    });
+  } catch {
+    // The lead is already durable. A receipt write failure must not invite resubmission.
+    console.error("[contact-lead] receipt write failed", reference);
   }
-
-  return Response.json({ ok: true, reference, notified: true, requestType: fields.requestType });
+  console.info("[contact-lead]", reference, { emailAccepted, webhookAccepted });
+  return result(reference, fields.requestType, emailAccepted || webhookAccepted);
 }

@@ -9,6 +9,7 @@ export function ConversionAnalytics() {
       const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
       if (!target) return;
       const href = target.href;
+      if (target.hasAttribute("data-rfq-start")) trackEvent("RFQ_Click");
       if (href.startsWith("tel:")) trackEvent("Phone_Click");
       else if (href.startsWith("mailto:")) {
         trackEvent("Email_Click");

@@ -10,7 +10,8 @@ import { ClientWall } from "@/components/ClientWall";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { brands, getPartnerByName, site } from "@/lib/site";
-import { localizeKatradisBrand } from "@/lib/katradis-localized";
+import { localizeBrand } from "@/components/brand-copy";
+import { SearchButton } from "@/components/FieldTools";
 
 export async function generateMetadata({
   params,
@@ -51,14 +52,15 @@ export default async function BrandsPage({
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/operations/daron-team-hempel-launch.jpg" }}
+        image={{ src: "/images/site/operations/daron-fleet-orange-vessel.jpg" }}
       />
 
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-white py-12 sm:py-16">
         <Container>
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="dn mb-9"><SearchButton /></div>
+          <ul className="grid gap-6 md:grid-cols-2">
             {brands.map((baseBrand, idx) => {
-              const b = localizeKatradisBrand(baseBrand, locale);
+              const b = localizeBrand(baseBrand, locale);
               const partner = getPartnerByName(b.partnerName);
               return (
                 <li
@@ -70,7 +72,7 @@ export default async function BrandsPage({
                 >
                   <Link
                     href={`/brands/${b.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-[var(--color-line)] bg-white p-7 shadow-sm transition-shadow hover:shadow-md"
+                    className="group flex h-full flex-col rounded-sm border border-[var(--color-line)] bg-white p-7 shadow-sm transition-shadow hover:shadow-md"
                   >
                     <div className="flex h-16 items-center">
                       {partner?.logo ? (

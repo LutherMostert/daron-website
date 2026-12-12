@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Link } from "@/i18n/routing";
-import { routing } from "@/i18n/routing";
+import { getPathname, routing } from "@/i18n/routing";
 import { Container } from "@/components/Container";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { AddCatalogue } from "@/components/CatalogueEnquiry";
@@ -13,7 +13,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { brands, getBrand, getPartnerByName, site } from "@/lib/site";
 import { getCategory } from "@/lib/category-pages";
-import { localizeKatradisBrand } from "@/lib/katradis-localized";
+import { localizeBrand } from "@/components/brand-copy";
+import { PageHero } from "@/components/PageHero";
 
 type Params = Promise<{ locale: string; brand: string }>;
 
@@ -31,12 +32,12 @@ export async function generateMetadata({
   const { locale, brand } = await params;
   const baseBrand = getBrand(brand);
   if (!baseBrand) return {};
-  const b = localizeKatradisBrand(baseBrand, locale);
+  const b = localizeBrand(baseBrand, locale);
   return buildMetadata({
     locale,
     path: `/brands/${b.slug}`,
-    title: `${b.name} — ${b.distributorTier}`,
-    description: b.intro[0].slice(0, 155),
+    title: `${b.name} — ${b.tagline}`,
+    description: b.intro[0],
   });
 }
 
@@ -45,21 +46,24 @@ export default async function BrandPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const baseBrand = getBrand(brand);
   if (!baseBrand) notFound();
-  const b = localizeKatradisBrand(baseBrand, locale);
+  const b = localizeBrand(baseBrand, locale);
   const partner = getPartnerByName(b.partnerName);
   const t = await getTranslations("Brands");
 
+  const nav = await getTranslations("Nav");
+  const home = await getTranslations("PremiumHome");
+  const href = (path: string) => site.url + getPathname({ href: path, locale });
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-      { "@type": "ListItem", position: 2, name: "Brands", item: `${site.url}/brands` },
+      { "@type": "ListItem", position: 1, name: nav("home"), item: href("/") },
+      { "@type": "ListItem", position: 2, name: nav("brands"), item: href("/brands") },
       {
         "@type": "ListItem",
         position: 3,
         name: b.name,
-        item: `${site.url}/brands/${b.slug}`,
+        item: href("/brands/" + b.slug),
       },
     ],
   };
@@ -68,7 +72,7 @@ export default async function BrandPage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: `${b.name} — ${b.tagline}`,
-    serviceType: b.serviceType ?? "Authorised distribution",
+    serviceType: b.serviceType ?? b.tagline,
     provider: {
       "@type": "Organization",
       "@id": `${site.url}/#organization`,
@@ -85,84 +89,40 @@ export default async function BrandPage({ params }: { params: Params }) {
   };
 
   return (
-    <>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-[var(--color-navy)] text-white">
-        <Image
-          src={b.heroImage}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          aria-hidden="true"
-          className="object-cover object-center opacity-40 kenburns"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[var(--color-navy)] via-[var(--color-navy)]/85 to-[var(--color-navy)]/55"
-        />
-        <Container className="relative py-16 sm:py-24">
-          <Link
-            href="/brands"
-            className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)] hover:text-white"
-          >
-            &larr; {t("backToBrands")}
-          </Link>
-
-          {partner?.logo ? (
-            <div className="mt-6 inline-flex items-center rounded-lg bg-white px-4 py-3">
-              <Image
-                src={partner.logo}
-                alt={`${b.name} logo`}
-                width={partner.logoWidth}
-                height={partner.logoHeight}
-                sizes="200px"
-                className={b.slug === "katradis" ? "h-20 w-auto max-w-[200px] object-contain" : "h-9 w-auto max-w-[200px] object-contain"}
-              />
-            </div>
-          ) : (
-            <p className="mt-6 font-[family-name:var(--font-poppins)] text-3xl font-bold sm:text-4xl">
-              {b.name}
-            </p>
+    <div className="field-page">
+      <PageHero
+        back={{ href: "/brands", label: t("backToBrands") }}
+        eyebrow={b.tagline}
+        title={b.name}
+        intro={b.intro[0]}
+        image={{ src: b.heroImage }}
+      >
+        <div className="flex flex-wrap items-center gap-5">
+          <QuoteLink context={b.name} className="field-quote">
+            {t("sendRfq")} <span aria-hidden="true">→</span>
+          </QuoteLink>
+          {partner && partner.catalogues.length > 0 && (
+            <a className="field-back" href="#catalogues">{t("cataloguesHeading")} ↓</a>
           )}
-
-          {b.slug !== "katradis" && <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">{b.distributorTier}</p>}
-          <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-poppins)] text-3xl font-bold leading-tight sm:text-5xl">
-            {b.tagline}
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-            {b.intro[0]}
-          </p>
-          {b.enquiryNote && <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85">{b.enquiryNote}</p>}
-          <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-            <QuoteLink
-              context={b.name}
-              className="rounded-full bg-[var(--color-cta)] px-7 py-3 text-center text-base font-semibold text-[var(--color-cta-ink)] transition-colors hover:bg-[var(--color-cta-deep)]"
-            >
-              {t("sendRfq")} &rarr;
-            </QuoteLink>
-            <QuoteLink
-              context={b.name}
-              className="rounded-full border border-white/30 px-7 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              {t("talkCta")}
-            </QuoteLink>
-          </div>
-          {b.slug === "katradis" && <p className="mt-6 text-xs text-white/85">{t("manufacturerImage")}</p>}
-        </Container>
-      </section>
+        </div>
+        {b.slug === "katradis" && <p className="mt-6 text-sm">{t("manufacturerImage")}</p>}
+      </PageHero>
 
       {/* Intro + sectors */}
       <section className="bg-white py-20 sm:py-24">
         <Container className="grid gap-12 md:grid-cols-[1.6fr_1fr] md:items-start">
           <div className="space-y-5 text-base leading-relaxed text-[var(--color-mute)]">
-            {(b.slug === "katradis" ? b.intro.slice(1) : b.intro).map((para, i) => (
+            {partner?.logo && (
+              <Image src={partner.logo} width={partner.logoWidth} height={partner.logoHeight} alt={b.name} className="field-logo" />
+            )}
+            {b.enquiryNote && <p>{b.enquiryNote}</p>}
+            {b.intro.slice(1).map((para, i) => (
               <p key={i} data-reveal>
                 {para}
               </p>
             ))}
-            {b.categoryPage && <Link href={`/services/${b.categoryPage}`} className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{getCategory(b.categoryPage, locale).title} &rarr;</Link>}
-            {b.manufacturerUrl && <a href={b.manufacturerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{t("manufacturerLink")} &rarr;</a>}
+            {b.categoryPage && <Link href={`/services/${b.categoryPage}`} className="field-link field-standalone">{getCategory(b.categoryPage, locale).title} &rarr;</Link>}
+            {b.manufacturerUrl && <a href={b.manufacturerUrl} target="_blank" rel="noopener noreferrer" className="field-link field-standalone">{t("manufacturerLink")} &rarr;</a>}
           </div>
           <aside data-reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
@@ -192,7 +152,7 @@ export default async function BrandPage({ params }: { params: Params }) {
           <h2 className="font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl">
             {t("rangesHeading")}
           </h2>
-          <ul className="mt-10 grid gap-6 md:grid-cols-2">
+          <ul className="field-products">
             {b.ranges.map((r, idx) => (
               <li
                 key={r.title}
@@ -200,7 +160,6 @@ export default async function BrandPage({ params }: { params: Params }) {
                 style={
                   { "--reveal-delay": `${idx * 60}ms` } as React.CSSProperties
                 }
-                className="rounded-2xl border border-[var(--color-line)] bg-white p-7 shadow-sm"
               >
                 <h3 className="font-[family-name:var(--font-poppins)] text-lg font-semibold text-[var(--color-navy)]">
                   {r.title}
@@ -234,18 +193,18 @@ export default async function BrandPage({ params }: { params: Params }) {
 
       {/* Catalogues */}
       {partner && partner.catalogues.length > 0 && (
-        <section className="bg-white py-20 sm:py-24">
+        <section id="catalogues" className="bg-white py-20 sm:py-24">
           <Container>
             <h2 className="font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl">
               {t("cataloguesHeading")}{" "}
-              <span className="text-base font-normal text-[var(--color-mute)]">
+              <span className="text-base font-normal tracking-normal text-[var(--color-mute)]">
                 {t("available", { count: partner.catalogues.length })}
               </span>
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-mute)]">
               {t("cataloguesNote")}
             </p>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="field-catalogues mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {partner.catalogues.map((cat) => (
                 <li key={cat.file}>
                   <a
@@ -289,12 +248,13 @@ export default async function BrandPage({ params }: { params: Params }) {
       <InlineRFQ
         variant="navy"
         heading={t("rfqHeading", { brand: b.name })}
-        body={t("rfqBody")}
+        body={home("ctaBody")}
+        emailContext={b.name}
         whatsappText={b.slug === "katradis" ? t("katradisWhatsapp") : undefined}
       />
 
       <JsonLd id="ld-brand-breadcrumb" data={breadcrumb} />
       <JsonLd id="ld-brand-service" data={serviceLd} />
-    </>
+    </div>
   );
 }

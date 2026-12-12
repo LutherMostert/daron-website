@@ -4,8 +4,8 @@
 .premium-home h1,.premium-home h2,.premium-home h3,.premium-contact h1,.premium-contact h2 {font-family:var(--font-poppins),sans-serif;letter-spacing:-.045em}
 .premium-home h2 {font-size:clamp(30px,3.6vw,48px);font-weight:600;line-height:1.15;max-width:650px}
 .premium-lead {font-size:17px;line-height:1.85;color:#516173}
-.premium-button {display:inline-flex;align-items:center;gap:30px;background:#f97316;color:#0a2540;padding:18px 24px;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s,transform .2s;min-height:54px}
-.premium-button:hover {background:#ff8f3e;transform:translateY(-1px)}
+.premium-button {display:inline-flex;align-items:center;gap:30px;background:#68e4d7;color:#0a2540;padding:18px 24px;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s,transform .2s;min-height:54px}
+.premium-button:hover {background:#a3fbed;transform:translateY(-1px)}
 .premium-button:disabled {opacity:.6;cursor:wait;transform:none}
 .premium-text-link {font-size:14px;font-weight:600;align-items:center;gap:16px;text-decoration:none;text-underline-offset:6px}
 .premium-text-link:hover {text-decoration:underline}

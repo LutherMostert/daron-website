@@ -15,7 +15,7 @@ export type EmailAttachment = {
 };
 
 /**
- * Website alerts always reach the operations mailbox. RFQ_TO_EMAIL adds further
+ * Website alerts always include the operations mailbox. RFQ_TO_EMAIL adds further
  * recipients (separate several with commas or semicolons); duplicates are dropped.
  */
 export function operationsRecipients(configured = process.env.RFQ_TO_EMAIL): string[] {
@@ -35,6 +35,9 @@ export async function sendOperationsEmail(args: {
   html?: string;
   replyTo: string;
   attachment?: EmailAttachment;
+  additionalAttachments?: EmailAttachment[];
+  reference?: string;
+  accepted?: (providerMessageId: string) => void;
 }): Promise<boolean> {
   const client = getResend();
   if (!client) return false;
@@ -50,24 +53,26 @@ export async function sendOperationsEmail(args: {
   }
 
   try {
-    const { error } = await client.emails.send({
+    const files = args.attachment ? [args.attachment, ...(args.additionalAttachments || [])] : [];
+    const { data, error } = await client.emails.send({
       from,
       to,
       replyTo: args.replyTo,
       subject: args.subject,
       text: args.text,
       html: args.html,
-      attachments: args.attachment
-        ? [{ filename: args.attachment.name, content: Buffer.from(args.attachment.base64, "base64") }]
-        : undefined,
-    });
-    if (error) {
-      console.error("[lead-email] Resend rejected notification", error);
+      attachments: files.length ? files.map(file => ({
+        filename: file.name, content: Buffer.from(file.base64, "base64"),
+      })) : undefined,
+    }, args.reference ? { idempotencyKey: `daron/${args.reference}` } : undefined);
+    if (error || (args.reference && !data?.id)) {
+      console.error("[lead-email] Provider did not confirm acceptance");
       return false;
     }
+    if (data?.id) args.accepted?.(data.id);
     return true;
-  } catch (error) {
-    console.error("[lead-email] notification failed", error);
+  } catch {
+    console.error("[lead-email] notification failed");
     return false;
   }
 }
@@ -87,14 +92,15 @@ export async function postSignedWebhook(args: {
       headers,
       body: args.payload,
       signal: AbortSignal.timeout(8000),
+      redirect: "error",
     });
     if (!response.ok) {
       console.error("[lead-webhook] notification rejected", response.status);
       return false;
     }
     return true;
-  } catch (error) {
-    console.error("[lead-webhook] notification failed", error);
+  } catch {
+    console.error("[lead-webhook] notification failed");
     return false;
   }
 }

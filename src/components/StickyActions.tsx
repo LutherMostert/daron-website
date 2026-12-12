@@ -1,5 +1,6 @@
 "use client";
 
+import { openPanel } from "./FieldTools";
 import { QuoteLink } from "@/components/QuoteLink";
 
 import { useTranslations } from "next-intl";
@@ -17,7 +18,7 @@ export function StickyActions() {
   return (
     <>
       <div aria-hidden="true" className="h-14 xl:hidden" />
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-px border-t border-[var(--color-line)] bg-[var(--color-line)] pb-[env(safe-area-inset-bottom)] xl:hidden">
+      <div className="mobile-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-px border-t border-[var(--color-line)] bg-[var(--color-line)] pb-[env(safe-area-inset-bottom)] xl:hidden">
         <QuoteLink
           className="flex items-center justify-center gap-2 bg-[var(--color-cta)] py-3.5 text-center text-sm font-semibold text-[var(--color-cta-ink)]"
         >
@@ -42,6 +43,7 @@ export function StickyActions() {
           </svg>
           {t("call")}
         </a>
+        <button type="button" onClick={()=>openPanel("whatsapp")} className="bg-[var(--color-navy-deep)] text-center text-sm font-semibold text-white">WhatsApp</button>
         <button
           type="button"
           aria-label={`AI chat: ${tChat("openChat")}`}

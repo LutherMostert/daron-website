@@ -1,0 +1,62 @@
+.rfq-page.premium-contact {
+  --rfq-deep: #071f31;
+  --rfq-sea: #006d67;
+  --rfq-paper: #f3f6f6;
+  --rfq-line: #d7e1e2;
+  color: var(--rfq-deep);
+  background: var(--rfq-paper);
+}
+.rfq-page .premium-contact-grid { max-width: 1270px; gap: clamp(28px,5vw,76px) }
+.rfq-page .premium-form-panel { min-width: 0; scroll-margin-top: 32px; overflow-wrap: anywhere; border-color: var(--rfq-line) }
+.rfq-page .premium-eyebrow, .rfq-page .rfq-link, .rfq-page .rfq-fallback > a { color: var(--rfq-sea) }
+.rfq-page .premium-button { background: var(--rfq-deep); color: #fff; border-radius: 4px; cursor: pointer }
+.rfq-page .premium-button:hover { background: var(--rfq-sea) }
+.rfq-page [hidden] { display: none !important }
+.rfq-page .rfq-pair, .rfq-products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.rfq-page .intake-form fieldset, .rfq-page .intake-field, .rfq-page .intake-upload { min-width:0; max-width:100% }
+.rfq-page .intake-form fieldset { container-type:inline-size }
+.rfq-page .intake-field > span { margin-top:auto }
+.rfq-page .intake-field :is(input,select,textarea) { border-radius:4px; border-color:#a9b9c0; min-height:48px }
+.rfq-page .intake-choice strong, .rfq-page .intake-details summary { font-size:14px }
+.rfq-page .intake-details summary { padding-block:5px 12px }
+.rfq-page .intake-details { padding-top:12px }
+.rfq-page .intake-choice small { font-size:12px }
+.rfq-page .intake-form :is(input,select,textarea,button,summary):focus-visible,
+.rfq-page a:focus-visible, .rfq-page button:focus-visible { outline:3px solid #c16212; outline-offset:3px }
+.rfq-page .intake-choice .selected { background:#eef9f7; border-color:var(--rfq-sea) }
+.rfq-page .intake-upload { background:var(--rfq-paper); border-radius:4px }
+.rfq-page .intake-upload input { margin:10px 0 0; min-height:44px; width:100% }
+.rfq-page .intake-upload input::file-selector-button { min-height:44px; border-radius:4px }
+.rfq-file, .rfq-review-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; column-gap:12px }
+.rfq-file { font-size:14px; border-top:1px solid var(--rfq-line); margin-top:10px; padding-top:6px }
+.rfq-items { display:flex; flex-wrap:wrap; gap:8px }
+.rfq-items button { display:flex; align-items:center; gap:12px; min-height:44px; border:1px solid #97c8c2; color:#084a47; background:#eaf8f7; border-radius:5px; padding:6px 12px; font-size:14px; cursor:pointer }
+.rfq-items button span { font-size:19px }
+.rfq-products { gap:2px 14px }
+.rfq-products label { display:flex; gap:10px; align-items:center; font-size:14px; min-height:44px; cursor:pointer }
+.rfq-products input { accent-color:var(--rfq-sea); min-width:17px; min-height:17px }
+.rfq-review, .rfq-page .intake-result { display:grid; gap:16px; min-width:0 }
+.rfq-review > *, .rfq-page .intake-result > * { min-width:0 }
+.rfq-review h3, .rfq-page .intake-result h2 { line-height:1.2; font-size:24px; font-weight:600 }
+.rfq-hint, .rfq-fallback, .rfq-review p, .rfq-page .intake-result p { color:#415766; font-size:14px; line-height:1.7 }
+.rfq-hint { margin:12px 0 24px }
+.rfq-fallback { border-top:1px solid var(--rfq-line); margin-top:24px; padding-top:14px }
+.rfq-page .rfq-link, .rfq-fallback > a, .rfq-page .intake-result > a:not(.premium-button) {
+  font-weight:600; display:inline-flex; align-items:center; min-height:44px; cursor:pointer; text-decoration:underline; text-underline-offset:4px
+}
+.rfq-review pre, .rfq-reference { white-space:pre-wrap; overflow-wrap:anywhere; padding:18px; border-left:3px solid var(--rfq-sea); background:var(--rfq-paper); font:inherit; line-height:1.75 }
+.rfq-reference strong { display:block; font-size:16px; color:var(--rfq-deep) }
+.rfq-page .rfq-alert { background:#fff3f0; border-left:3px solid #a53019; color:#822916; line-height:1.55; padding:16px; font-size:14px }
+.rfq-alert a { text-decoration:underline }
+@container (max-width: 430px) {
+  .rfq-page .rfq-pair, .rfq-products { grid-template-columns:1fr }
+}
+@container (max-width: 350px) {
+  .rfq-page .intake-choice { grid-template-columns:1fr }
+  .rfq-page .intake-choice small { margin-top:0 }
+}
+@media(max-width:850px) {
+  .rfq-page .premium-contact-grid { gap:20px }
+  .rfq-page .premium-form-panel { scroll-margin-top:16px }
+  .rfq-page .premium-form-panel .premium-button { padding:16px; gap:12px }
+}

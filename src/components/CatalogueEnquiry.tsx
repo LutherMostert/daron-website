@@ -14,7 +14,7 @@ export function AddCatalogue({ file }: { file: string }) {
       const saved = selected ? saveCatalogueEnquiry(items.filter(item => item.file !== file)) : addCatalogue(file); setError(!saved);
       if (saved && !selected) trackEvent("Catalogue_Add_To_Enquiry", { catalogue: file });
     }}>{t(selected ? "added" : "addCatalogue")} {selected ? "✓" : "+"}</button>
-    {selected && <QuoteLink>{t("emailList", { count: items.length })} →</QuoteLink>}
+    {selected && <QuoteLink>{t("reviewList", { count: items.length })} →</QuoteLink>}
     {error && <p role="alert">{t("listError")}</p>}
   </div>;
 }

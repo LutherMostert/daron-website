@@ -44,9 +44,12 @@ export default async function IndustriesPage({
   setRequestLocale(locale);
   const t = await getTranslations("Industries");
 
+  const home = await getTranslations("PremiumHome");
   const industries: Industry[] = [
     {
       name: t("marineName"),
+      href: "/services/ship-chandlery",
+      cta: home("marine"),
       promise: t("marinePromise"),
       body: t("marineBody"),
       image: "/images/site/man-loading-ship.jpg",
@@ -67,6 +70,8 @@ export default async function IndustriesPage({
     },
     {
       name: t("hospName"),
+      href: "/services/vessel-provisions",
+      cta: home("provisions"),
       promise: t("hospPromise"),
       body: t("hospBody"),
       image: "/images/site/food-supply-worker.jpg",
@@ -76,6 +81,8 @@ export default async function IndustriesPage({
     },
     {
       name: t("miningName"),
+      href: "/solutions/remote-site-supply",
+      cta: home("logistics"),
       promise: t("miningPromise"),
       body: t("miningBody"),
       image: "/images/site/mining.jpeg",
@@ -86,12 +93,12 @@ export default async function IndustriesPage({
   ];
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/operations/normand-energy-wide.jpg" }}
+        image={{ src: "/images/field/176.webp" }}
       />
 
       <section className="bg-white py-20 sm:py-24">
@@ -100,7 +107,7 @@ export default async function IndustriesPage({
             {industries.map((ind) => (
               <li
                 key={ind.name}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white shadow-sm transition-shadow hover:shadow-md"
+                className="group flex flex-col bg-white"
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--color-sand)]">
                   <Image
@@ -115,7 +122,7 @@ export default async function IndustriesPage({
                     className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--color-navy)]/70 to-transparent"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-7">
+                <div className="flex flex-1 flex-col py-7">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
                     {ind.name}
                   </p>
@@ -145,6 +152,6 @@ export default async function IndustriesPage({
         heading={t("rfqHeading")}
         body={t("rfqBody")}
       />
-    </>
+    </div>
   );
 }

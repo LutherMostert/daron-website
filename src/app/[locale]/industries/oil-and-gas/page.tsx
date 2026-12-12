@@ -1,5 +1,4 @@
 import { QuoteLink } from "@/components/QuoteLink";
-import { WhatsAppLinks } from "@/components/WhatsAppLinks";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
@@ -33,6 +32,8 @@ export default async function OilAndGasPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const nav = await getTranslations("Nav");
+  const home = await getTranslations("PremiumHome");
   const t = await getTranslations("OilGas");
 
   const supported = [
@@ -74,26 +75,20 @@ export default async function OilAndGasPage({
   ];
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/operations/daron-fleet-normand-energy.jpg" }}
+        image={{ src: "/images/field/008.webp" }}
+        back={{ href: "/services", label: nav("services") }}
       >
-        <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
-          <WhatsAppLinks className="rounded-full bg-[var(--color-cta)] px-6 py-3 text-center text-base font-semibold text-[var(--color-cta-ink)] transition-colors hover:bg-[var(--color-cta-deep)]" />
-          <QuoteLink
-            className="rounded-full border border-white/30 px-6 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            {t("talkToTeam")}
+        <div className="flex flex-wrap items-center gap-5">
+          <QuoteLink className="field-quote" context={t("heroEyebrow")}>
+            {t("sendRfq")} →
           </QuoteLink>
-          <Link
-            href="/rig-mobilisation"
-            className="rounded-full border border-white/30 px-6 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            {getRigContent(locale).heroCta}
-          </Link>
+          <Link href="/rig-mobilisation" className="field-back">{getRigContent(locale).heroCta} →</Link>
+          <Link href="/track-record/seven-borealis" className="field-back">Seven Borealis →</Link>
         </div>
       </PageHero>
 
@@ -200,8 +195,8 @@ export default async function OilAndGasPage({
       <InlineRFQ
         variant="navy"
         heading={t("rfqHeading")}
-        body={t("rfqBody")}
+        body={home("ctaBody")}
       />
-    </>
+    </div>
   );
 }

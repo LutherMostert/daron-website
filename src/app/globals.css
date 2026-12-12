@@ -1,21 +1,10 @@
 @import "tailwindcss";
 @import "./premium.css";
 
-/*
-  Brand tokens — Daron Namibia.
-  System (locked 2026-06-08, Luther sign-off):
-    • Navy  = the anchor / structure colour.
-    • Teal  = the cool brand accent, pulled from the real Daron truck livery
-              (eyebrows, links, decorative, secondary). Two shades so it stays
-              AA-readable on BOTH navy and white backgrounds.
-    • Orange (safety) = reserved for the PRIMARY action only (RFQ / WhatsApp /
-              Send) so the conversion moment is unmistakable. Navy ink on orange
-              keeps it WCAG-AA (5.5:1).
-  Contrast (WCAG 2.2 AA) verified for every text/CTA pairing below.
-*/
+/* Daron Namibia. Field photography palette. */
 @theme inline {
-  --color-navy: #0a2540;
-  --color-navy-deep: #081d33;
+  --color-navy: #071f31;
+  --color-navy-deep: #061a2d;
   --color-navy-soft: #122e4f;
 
   /* Maritime teal — cool brand accent */
@@ -23,11 +12,11 @@
   --color-accent-deep: #0e8a99;   /* deeper teal — hovers / secondary on dark */
   --color-accent-text: #0a7180;   /* dark teal — AA text on light bg + 3:1 focus ring on navy */
 
-  /* Safety orange — primary action only */
-  --color-cta: #f97316;
-  --color-cta-deep: #ea580c;
+  /* Sea green actions on dark navy */
+  --color-cta: #68e4d7;
+  --color-cta-deep: #45cfc1;
   --color-cta-ink: #0a2540;       /* navy ink on orange (5.5:1) */
-  --color-cta-text: #9a3412;      /* orange-family text on light backgrounds (7.1:1 on white) */
+  --color-cta-text: #006d67;      /* orange-family text on light backgrounds (7.1:1 on white) */
 
   --color-sand: #f7f3ec;
   --color-ink: #0f172a;
@@ -46,8 +35,8 @@
 }
 
 :root {
-  --background: #07111f;
-  --foreground: #f8fafc;
+  --background: #ffffff;
+  --foreground: #071f31;
   --font-poppins: "Poppins";
   --font-open-sans: "Open Sans";
 }

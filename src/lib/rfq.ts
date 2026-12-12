@@ -1,23 +1,79 @@
 import { parseCatalogueSelections, enquirySources, type CatalogueReference, type EnquirySource } from "./enquiry-context";
 /** Shared intake rules and an escaped, Outlook-friendly operations notification. */
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
-export const ACCEPTED_EXTENSIONS = [".xlsx", ".xls", ".csv", ".pdf", ".doc", ".docx", ".txt"];
+export const MAX_FILES = 5;
+export const ACCEPTED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".xlsx", ".xls", ".csv", ".pdf", ".doc", ".docx", ".txt"];
 export const CATEGORIES = ["Ship chandlery", "Provisions / catering", "Oil & gas / offshore", "Technical stores", "Coatings / surface preparation", "Health & safety", "Dry dock", "Warehousing / logistics", "Other"];
+// Query strings carry only these known keys. The server derives names itself.
+const services = ["chandlery", "provisions", "offshore", "technical", "coatings", "safety", "dry-dock", "logistics", "other"];
+type Product = [service: number, en: string, fr: string, pt: string];
+export const products: Record<string, Product> = {
+  "deck-engine-stores": [3, "Deck & engine stores", "Fournitures de pont et machines", "Provisões de convés e máquinas"],
+  "cabin-bonded-stores": [0, "Cabin & bonded stores", "Cabine et produits sous douane", "Cabine e produtos sob controlo aduaneiro"],
+  "vessel-provisions": [1, "Vessel provisions", "Vivres de bord", "Provisões de bordo"],
+  "marine-coatings": [4, "Marine coatings", "Revêtements marins", "Revestimentos marítimos"],
+  "marine-cleaning-chemicals": [3, "Marine cleaning chemicals", "Nettoyants marins", "Produtos de limpeza marítima"],
+  "industrial-cleaning-chemicals": [3, "Industrial cleaning chemicals", "Nettoyants industriels", "Produtos de limpeza industrial"],
+  "mooring-ropes": [0, "Mooring ropes", "Amarres", "Cabos de amarração"],
+  "high-pressure-pumps": [3, "High-pressure pumps", "Pompes haute pression", "Bombas de alta pressão"],
+  "offshore-supply": [2, "Offshore supply", "Approvisionnement offshore", "Abastecimento offshore"],
+  "warehousing-logistics": [7, "Warehousing & logistics", "Entreposage et logistique", "Armazenamento e logística"],
+};
+const brandService: Record<string, [string, number]> = {
+  katradis: ["Katradis", 0], hempel: ["Hempel", 4], orlichem: ["Orlichem", 3],
+  honeywell: ["Honeywell", 5], "blackline-safety": ["Blackline Safety", 5],
+  hammelmann: ["Hammelmann", 3], "industrial-scientific": ["Industrial Scientific", 5],
+};
+for (const [key, [name, service]] of Object.entries(brandService)) products[key] = [service, name, name, name];
+const aliases: Record<string, string> = {
+  "ship-chandlery": "chandlery", "marine-paint": "marine-coatings", "drydock": "dry-dock",
+  "technical-stores": "technical", "health-safety": "safety", "oil-gas-offshore": "offshore",
+  "deck-and-engine-stores": "deck-engine-stores", "cabin-and-bonded-stores": "cabin-bonded-stores",
+  "warehousing-and-logistics": "warehousing-logistics", "provisions-catering": "provisions",
+};
+export function itemKey(raw: string): string {
+  const key = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const slug = Object.hasOwn(aliases, key) ? aliases[key] : key;
+  return Object.hasOwn(products, slug) || services.includes(slug) ? slug : "";
+}
+export function itemCategory(key: string) {
+  return Object.hasOwn(products, key) ? products[key][0] : services.indexOf(key);
+}
+export function itemName(key: string, locale = "en") {
+  if (Object.hasOwn(products, key)) return products[key][locale === "fr" ? 2 : locale === "pt" ? 3 : 1];
+  return CATEGORIES[services.indexOf(key)] || "";
+}
+export function getRfqDefaults(query: Pick<URLSearchParams, "get" | "getAll">) {
+  const from = query.get("from") || "";
+  const source = Object.hasOwn(enquirySources, from) ? from : "";
+  const items = [...new Set(query.getAll("items").join(",").slice(0, 1024).split(",").map(itemKey).filter(Boolean))];
+  const category = itemKey(query.get("category") || "") || items[0] || (source === "katradis" ? "chandlery" : "");
+  const type = query.get("type") || (source === "procurement-resources" ? "enquiry" : "quote");
+  return { items, source, category: CATEGORIES[itemCategory(category)] || "", requestType: type === "enquiry" ? "enquiry" : "quote" };
+}
 export type ContactFields = {
   requestType: "quote" | "enquiry";
   firstName: string; surname: string; company: string; vessel: string;
   email: string; phone: string; deliveryPoint: string; urgency: string;
-  category: string; preferredContact: string; message: string;
+  category: string; items: string[]; preferredContact: string; message: string;
   catalogueSelections: CatalogueReference[]; sourceContext: string; multiLocation: string;
 };
 const single = (value: unknown, max: number) => typeof value === "string" ? value.replace(/[\r\n\t]+/g, " ").trim().slice(0, max) : "";
 export function parseContact(raw: Record<string, unknown>, hasAttachment: boolean): { fields?: ContactFields; error?: string } {
+  const items = raw.items == null || raw.items === "" ? [] : typeof raw.items === "string" ? raw.items.split(",") : raw.items;
+  if (!Array.isArray(items) || items.length > 30 || items.some(k => typeof k !== "string" || !k || k !== itemKey(k))) {
+    return { error: "Invalid product selection." };
+  }
+  if (typeof raw.email !== "string" || raw.email.length > 160 || /[,;\r\n]/.test(raw.email) || Array.from(raw.email).some(char => char.charCodeAt(0) < 32)) {
+    return { error: "Please provide one valid email address." };
+  }
   const catalogues = parseCatalogueSelections(raw.catalogueSelections);
   if (catalogues.error) return { error: catalogues.error };
   const source = single(raw.sourceContext, 80);
   if (source && !Object.hasOwn(enquirySources, source)) return { error: "Invalid enquiry source." };
   const fields: ContactFields = {
     requestType: raw.requestType === "quote" ? "quote" : "enquiry",
+    items: [...new Set<string>(items)],
     firstName: single(raw.firstName, 120), surname: single(raw.surname, 80), company: single(raw.company, 120),
     email: single(raw.email, 160), phone: single(raw.phone, 40), vessel: single(raw.vessel, 120),
     deliveryPoint: single(raw.deliveryPoint, 140), urgency: single(raw.urgency, 120), category: single(raw.category, 120),
@@ -31,14 +87,14 @@ export function parseContact(raw: Record<string, unknown>, hasAttachment: boolea
   if (!["Email", "WhatsApp", "Phone call"].includes(fields.preferredContact)) return { error: "Choose email, WhatsApp or phone as your reply method." };
   if (fields.preferredContact !== "Email" && !/^\+[1-9]\d{6,14}$/.test(fields.phone.replace(/[\s().-]/g, ""))) return { error: "Enter a phone number with country code for WhatsApp or a call, or choose email." };
   if (fields.category && !CATEGORIES.includes(fields.category)) return { error: "Please choose a listed service." };
-  if (fields.message.length < 10 && !hasAttachment && !catalogues.items.some(item => item.detail.trim())) return { error: "Describe your requirement (at least 10 characters), add a catalogue product reference, or attach your requirement." };
+  if (fields.message.length < 10 && !hasAttachment && !fields.items.length && !catalogues.items.some(item => item.detail.trim())) return { error: "Describe your requirement (at least 10 characters), add a catalogue product reference, or attach your requirement." };
   if (fields.requestType === "quote" && !fields.category) return { error: "Choose the service you need, or select Other." };
   return { fields };
 }
 export function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 }
-export function buildRfqEmail(fields: ContactFields, reference: string, timestamp: string, attachment?: { name: string; size: number }) {
+export function buildRfqEmail(fields: ContactFields, reference: string, timestamp: string, attachment?: { name: string; size: number }, additionalAttachments: { name: string; size: number }[] = []) {
   const label = fields.requestType === "quote" ? "Quotation request" : "General enquiry";
   const subject = `[${reference}] ${label} | ${fields.company}${fields.vessel ? ` | ${fields.vessel}` : ""}`;
   const missing = fields.requestType === "quote" ? [["vessel / project", fields.vessel], ["delivery point", fields.deliveryPoint], ["required date / ETA", fields.urgency]].filter(([, value]) => !value).map(([name]) => name) : [];
@@ -47,15 +103,17 @@ export function buildRfqEmail(fields: ContactFields, reference: string, timestam
     ...(fields.sourceContext ? [["Enquiry context", enquirySources[fields.sourceContext as EnquirySource]]] : []),
     ...(fields.multiLocation ? [["Multiple locations / dates", fields.multiLocation]] : []),
     ["Reply by", fields.preferredContact], ["Email", fields.email], ["Phone / WhatsApp", fields.phone || "Not provided"],
+    ...(fields.items.length ? [["Requested products", fields.items.map(key => itemName(key)).join(", ")]] : []),
     ["Service", fields.category || "Not selected"], ["Vessel / project", fields.vessel || "Not provided"],
     ["Delivery point", fields.deliveryPoint || "Not provided"], ["Required date / ETA", fields.urgency || "Not provided"],
     ["Attachment", attachment ? `${attachment.name} (${Math.ceil(attachment.size / 1024)} KB) — attached to this email` : "None"],
+    ...additionalAttachments.map(file => ["Attachment", `${file.name} (${Math.ceil(file.size / 1024)} KB)`]),
     ["Received", new Date(timestamp).toLocaleString("en-GB", { timeZone: "Africa/Windhoek", hour12: false }) + " CAT (UTC+2)"],
   ].filter(([, value]) => fields.requestType === "quote" || !["Not provided", "Not selected", "None"].includes(value));
   const action = fields.preferredContact === "Email" ? `Reply to this email to contact ${fields.firstName}.` : `Contact ${fields.firstName} by ${fields.preferredContact} on ${fields.phone}. Email is also available.`;
   const note = missing.length ? `Clarify before quoting: ${missing.join(", ")}.` : fields.requestType === "enquiry" ? "Information request. No quotation scope has been confirmed." : "Review the requirement and attachment before preparing a quotation.";
   const catalogueText = fields.catalogueSelections.map((item, index) => `${index + 1}. ${item.brand} — ${item.title}\nProduct / page: ${item.detail.trim() || "Please clarify"}\nQuantity / units: ${item.quantity.trim() || "Please clarify"}\nReference PDF: https://www.daron.com.na${item.file}`).join("\n\n");
-  const customerMessage = fields.message || (attachment ? "Requirement supplied in the attached file." : "See catalogue references below.");
+  const customerMessage = fields.message || (attachment ? "Requirement supplied in the attached file." : fields.items.length ? "See requested products below. Confirm quantities and specifications." : "See catalogue references below.");
   const message = customerMessage + (catalogueText ? `\n\nCATALOGUE REFERENCES\n${catalogueText}\n\nCatalogue references do not confirm product selection, stock or pricing.` : "");
   const catalogueHtml = fields.catalogueSelections.length ? `<h2 style="margin-top:28px;font-size:16px">Catalogue references</h2>${fields.catalogueSelections.map(item => `<p style="padding:16px;background:#f4f2ed;font-size:14px;line-height:1.8;word-break:break-word"><strong>${escapeHtml(item.brand)} — ${escapeHtml(item.title)}</strong><br>Product / page: ${escapeHtml(item.detail.trim() || "Please clarify")}<br>Quantity / units: ${escapeHtml(item.quantity.trim() || "Please clarify")}<br><a href="https://www.daron.com.na${escapeHtml(item.file)}" style="color:#0a5965">Open reference PDF →</a></p>`).join("")}<p style="font-size:12px;color:#526174">Catalogue references do not confirm product selection, stock or pricing.</p>` : "";
   const text = ["DARON NAMIBIA", `${label} — ${reference}`, action, note, "", "CUSTOMER'S MESSAGE", message, "", ...rows.map(([key, value]) => `${key}: ${value}`), "", "Submitted through the website. Customer details and claims are not independently verified."].join("\n");

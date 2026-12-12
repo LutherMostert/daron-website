@@ -3,7 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@/i18n/routing";
+import { getProjects } from "./projects";
+import { Link, getPathname } from "@/i18n/routing";
 import { Container } from "@/components/Container";
 import { RigCampaign } from "@/components/RigCampaign";
 import { CountUp } from "@/components/CountUp";
@@ -23,7 +24,7 @@ export async function generateMetadata({
   return buildMetadata({
     locale,
     path: "/track-record",
-    title: `${t("heroTitle")} — Offshore, Dry-Dock & Provisioning`,
+    title: t("heroTitle"),
     description: t("heroIntro"),
   });
 }
@@ -58,28 +59,49 @@ export default async function TrackRecordPage({
   const tDry = await getTranslations("DryDock");
   const tWhy = await getTranslations("WhyDaron");
 
+  const nav = await getTranslations("Nav");
+  const home = await getTranslations("PremiumHome");
+  const projects = getProjects(locale);
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      { "@type": "ListItem", position: 1, name: nav("home"), item: site.url + getPathname({ href: "/", locale }) },
       {
         "@type": "ListItem",
         position: 2,
-        name: "Track record",
-        item: `${site.url}/track-record`,
+        name: nav("trackRecord"),
+        item: site.url + getPathname({ href: "/track-record", locale }),
       },
     ],
   };
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
         title={t("heroTitle")}
         intro={t("heroIntro")}
-        image={{ src: "/images/site/operations/normand-energy-wide.jpg" }}
+        image={{ src: "/images/field/176.webp" }}
       />
+
+      <section className="field-section">
+        <div className="field-wrap">
+          <h2>{home("proofEyebrow")}</h2>
+          <div className="field-index">
+            {projects.map((project) => (
+              <Link key={project.slug} href={"/track-record/" + project.slug}>
+                <div className="field-media">
+                  <Image src={project.image} alt={project.alt} fill sizes="(max-width: 760px) 88vw, (max-width: 960px) 42vw, 29vw" />
+                </div>
+                <p className="field-kicker">{project.category}</p>
+                <h3>{project.title}<span aria-hidden="true">→</span></h3>
+                <p>{project.body}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Headline numbers */}
       <RigCampaign locale={locale} />
@@ -120,7 +142,7 @@ export default async function TrackRecordPage({
 
       {/* Featured operation — Sapura Berani */}
       <section className="bg-white py-20 sm:py-24">
-        <Container className="grid gap-10 md:grid-cols-[1.3fr_1fr] md:items-center">
+        <Container className="max-w-3xl">
           <div data-reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
               {t("sapuraEyebrow")}
@@ -137,19 +159,6 @@ export default async function TrackRecordPage({
             >
               {t("sapuraCta")} &rarr;
             </Link>
-          </div>
-          <div
-            data-reveal
-            className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--color-navy)]"
-          >
-            <Image
-              src="/images/site/operations/seven-borealis-dusk.jpg"
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover"
-            />
           </div>
         </Container>
       </section>
@@ -201,6 +210,6 @@ export default async function TrackRecordPage({
 
       <InlineRFQ variant="navy" />
       <JsonLd id="ld-trackrecord-breadcrumb" data={breadcrumb} />
-    </>
+    </div>
   );
 }

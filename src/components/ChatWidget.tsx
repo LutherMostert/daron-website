@@ -1,5 +1,7 @@
 "use client";
 
+import { QuoteLink } from "./QuoteLink";
+import { field } from "@/lib/field";
 import { WhatsAppLinks } from "@/components/WhatsAppLinks";
 
 
@@ -122,7 +124,7 @@ export function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
-    const openChat = () => setOpen(true);
+    const openChat = () => {setAiStatus("checking"); setOpen(true);};
     window.addEventListener("daron:open-chat", openChat);
     return () => window.removeEventListener("daron:open-chat", openChat);
   }, []);
@@ -143,7 +145,9 @@ export function ChatWidget() {
   useEffect(() => {
     if (!open) return;
     let active = true;
-    fetch("/api/chat", { cache: "no-store" })
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    fetch("/api/chat", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const body = (await response.json()) as { available?: boolean; status?: string };
         if (!active) return;
@@ -155,6 +159,8 @@ export function ChatWidget() {
       });
     return () => {
       active = false;
+      clearTimeout(timeout);
+      controller.abort();
     };
   }, [open]);
 
@@ -441,7 +447,18 @@ export function ChatWidget() {
           </div>
 
           {/* Body */}
-          {!lead ? (
+          {aiStatus === "checking" && !lead ? (
+            <p role="status" className="p-5">{t("statusChecking")}</p>
+          ) : aiStatus === "offline" ? (
+            <div className="flex flex-col gap-5 overflow-y-auto p-6 text-[var(--color-ink)]">
+              <h3 className="text-xl font-semibold">{field(locale).help}</h3>
+              <p role="status">{t("statusOffline")}</p>
+              <QuoteLink className="premium-button" onClick={()=>setOpen(false)}>{field(locale).quote} →</QuoteLink>
+              <a className="underline" href={contact.phone.href}>{contact.phone.display}</a>
+              <a className="break-all underline" href={"mailto:"+contact.emails.operations}>{contact.emails.operations}</a>
+              <WhatsAppLinks showNumber className="underline" />
+            </div>
+          ) : !lead ? (
             // GATE FORM
             <form
               onSubmit={handleGateSubmit}

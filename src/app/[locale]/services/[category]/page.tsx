@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { Container } from "@/components/Container";
 import { InlineRFQ } from "@/components/InlineRFQ";
@@ -41,6 +41,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const c = getCategory(category, locale);
   const meta = categoryMeta[category];
+  const nav = await getTranslations("Nav");
   const loc = (["en", "pt", "fr"] as const).find((l) => l === locale) ?? "en";
   const abs = (href: string) => {
     const path = getPathname({ href, locale: loc });
@@ -52,8 +53,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: abs("/") },
-      { "@type": "ListItem", position: 2, name: "Services", item: abs("/services") },
+      { "@type": "ListItem", position: 1, name: nav("home"), item: abs("/") },
+      { "@type": "ListItem", position: 2, name: nav("services"), item: abs("/services") },
       { "@type": "ListItem", position: 3, name: c.title, item: pageUrl },
     ],
   };
@@ -99,12 +100,13 @@ export default async function CategoryPage({ params }: { params: Params }) {
   };
 
   return (
-    <>
+    <div className="field-page">
       <PageHero
+        back={{ href: "/services", label: nav("services") }}
         eyebrow={c.eyebrow}
         title={c.title}
         intro={c.intro}
-        image={{ src: meta.image, alt: meta.imageAlt[loc] }}
+        image={category === "vessel-provisions" ? { src: "/images/field/017.webp" } : { src: meta.image, alt: meta.imageAlt[loc] }}
       >
         <QuoteLink className="premium-button" context={c.title} emailBody={c.rfqEmailBody}>
           {c.rfqHeading} →
@@ -188,13 +190,13 @@ export default async function CategoryPage({ params }: { params: Params }) {
         variant="navy"
         heading={c.rfqHeading}
         body={c.rfqBody}
-        emailContext={c.rfqEmailBody ? c.title : undefined}
+        emailContext={c.title}
         emailBody={c.rfqEmailBody}
       />
 
       <JsonLd id={`ld-${category}-breadcrumb`} data={breadcrumb} />
       <JsonLd id={`ld-${category}-service`} data={serviceLd} />
       <JsonLd id={`ld-${category}-faq`} data={faqLd} />
-    </>
+    </div>
   );
 }

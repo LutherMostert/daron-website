@@ -6,9 +6,14 @@ import { usePathname } from "@/i18n/routing";
 import { useCatalogueEnquiry } from "@/lib/enquiry-browser";
 import { contact, site } from "@/lib/site";
 
-type Props = Omit<ComponentProps<"a">, "href"> & { context?: string; emailBody?: string };
+type Props = Omit<ComponentProps<"a">, "href"> & { "data-email-only"?:string; context?: string; emailBody?: string };
 
-/** Open an email draft, retaining the page and any selected catalogue references. */
+const origins: Record<string,string> = {
+  "oil-and-gas":"offshore", "rig-mobilisation":"offshore", "seven-borealis":"offshore",
+  "warehouse-to-quay":"logistics", "alongside-walvis-bay":"chandlery", "port-call-checklist":"chandlery"
+};
+const sources = new Set(["katradis","vessel-reactivation","planned-maintenance","remote-site-supply","group-network","procurement-resources"]);
+/** Keep the explicit email fallback. Normal RFQs go to the reviewed form with controlled context. */
 export function QuoteLink({ context, emailBody, children, ...props }: Props) {
   const locale = useLocale();
   const pathname = usePathname();
@@ -16,6 +21,15 @@ export function QuoteLink({ context, emailBody, children, ...props }: Props) {
   const brands = useTranslations("Brands");
   const chandlery = useTranslations("ShipChandlery");
   const items = useCatalogueEnquiry();
+  if (props["data-email-only"] !== "true") {
+    const slug = pathname.split("/").pop() || "";
+    const parameters = new URLSearchParams();
+    if (sources.has(slug)) parameters.set("from",slug);
+    if (origins[slug]) parameters.set("category", origins[slug]);
+    if (pathname.startsWith("/brands/") || pathname.startsWith("/services/")) parameters.set("items", slug);
+    const query = parameters.size ? "?"+parameters.toString() : "";
+    return <a {...props} href={(locale === "en" ? "" : "/"+locale)+"/contact"+query+"#rfq"} data-rfq-start>{children}</a>;
+  }
   const isKatradis = pathname === "/brands/katradis" || context === "Katradis";
   const subject = [t("subject"), context || (isKatradis ? "Katradis" : ""), site.name]
     .filter(Boolean).join(" | ");

@@ -1195,6 +1195,7 @@
       "group-network": "Soutien du groupe Daron",
       "procurement-resources": "Documents de référencement fournisseur"
     },
+    "reviewList": "Vérifier la demande ({count})",
     "emailList": "Envoyer la demande ({count})"
   },
   "QuoteEmail": {

@@ -1195,6 +1195,7 @@
       "group-network": "Daron Group support",
       "procurement-resources": "Supplier onboarding documents"
     },
+    "reviewList": "Review enquiry ({count})",
     "emailList": "Email enquiry ({count})"
   },
   "QuoteEmail": {
