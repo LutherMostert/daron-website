@@ -9,7 +9,7 @@ import "../field.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
-import { ChatWidget } from "@/components/ChatWidget";
+import { ChatEntrance } from "@/components/ChatEntrance";
 import { RevealController } from "@/components/RevealController";
 import { StickyActions } from "@/components/StickyActions";
 import { ConversionAnalytics } from "@/components/ConversionAnalytics";
@@ -18,10 +18,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { contact, site } from "@/lib/site";
 import { routing } from "@/i18n/routing";
 
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/poppins/900.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
+import "@fontsource/poppins/latin-900.css";
 import "@fontsource/open-sans/latin-400.css";
 import "@fontsource/open-sans/latin-600.css";
 
@@ -230,7 +230,7 @@ export default async function LocaleLayout({
           <JsonLd id="ld-website" data={websiteJsonLd} />
           <JsonLd id="ld-organization" data={orgJsonLd} />
           <JsonLd id="ld-localbusiness" data={localBusinessJsonLd} />
-          <ChatWidget />
+          <ChatEntrance />
           <RevealController />
           <ConversionAnalytics />
           {/* Banner + GA4 loader: Google Analytics only loads after Accept. */}

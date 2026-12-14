@@ -33,7 +33,7 @@ export default async function PrivacyPage({
   setRequestLocale(locale);
   const t = await getTranslations("Privacy");
 
-  const lastUpdated = new Date("2026-09-23").toLocaleDateString(
+  const lastUpdated = new Date("2026-12-14").toLocaleDateString(
     locale === "pt" ? "pt-PT" : locale === "fr" ? "fr-FR" : "en-GB",
     { year: "numeric", month: "long", day: "numeric" },
   );
@@ -90,6 +90,8 @@ export default async function PrivacyPage({
                 {t("sec4Heading")}
               </h2>
               <p className="leading-relaxed">{t("sec4Body")}</p>
+              <p className="leading-relaxed">{t("browserData")}</p>
+              <p className="leading-relaxed">{t("storeData")}</p>
             </div>
 
             <div className="space-y-3">

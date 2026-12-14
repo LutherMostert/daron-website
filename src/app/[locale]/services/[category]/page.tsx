@@ -1,3 +1,4 @@
+import { luderitz, luderitzPath } from "../luderitz";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
@@ -157,6 +158,9 @@ export default async function CategoryPage({ params }: { params: Params }) {
             </ul>
             <h2 className={`${heading} mt-12`}>{c.relatedHeading}</h2>
             <ul className="mt-6 space-y-3">
+              {category === "vessel-provisions" && (
+                <li><Link className="field-link" href={luderitzPath}>{luderitz(locale).title} →</Link></li>
+              )}
               {c.related.map((r) => (
                 <li key={r.href}>
                   <Link href={r.href} className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">

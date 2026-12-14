@@ -1,9 +1,7 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { field, products } from "@/lib/field";
-import { trackEvent } from "@/lib/analytics";
+import { field } from "@/lib/field";
 import { WhatsAppLinks } from "./WhatsAppLinks";
 
 const symbols = {
@@ -40,33 +38,6 @@ export function Film({src,children,className}:{src:string;children:ReactNode;cla
       <button aria-label={c.close} className="circ" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       <video ref={video} controls muted playsInline preload="none" aria-label={c.watch}/>
     </dialog></>;
-}
-const fold=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-export function Directory({close}:{close?:()=>void}){
-  const c=field(useLocale());
-  const [query,setQuery]=useState("");
-  const [picked,setPicked]=useState<string[]>([]);
-  const terms=fold(query).split(/\s+/);
-  const results=products.map(([slug,brand,href,keywords],i)=>({slug,brand,href,keywords,title:c.categories[i]}))
-    .filter(p=>terms.every(term=>fold([p.title,p.brand,p.keywords,p.slug].join(" ")).includes(term)));
-  const target=picked.length?"/contact?items="+picked.join(",")+"#rfq":"/contact#rfq";
-  return <div className="productSearch">
-    <label>{c.filter}<span className="searchbox"><Icon name="search"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></span></label>
-    <div className="sr-only" role="status">{c.products} · {results.length}</div>
-    <div className="matches">{!results.length&&<p>{c.empty}</p>}
-      {results.map(({title,slug,brand,href})=>{
-        const chosen=picked.includes(slug);
-        return <div key={slug}>
-          <Link href={href} onClick={close} prefetch={false}>{title}{brand&&<small>{brand}</small>}</Link>
-          <button aria-pressed={chosen} aria-label={(chosen?c.remove:c.add)+" · "+title} onClick={()=>{
-            setPicked(old=>chosen?old.filter(k=>k!==slug):[...old,slug]);
-            if(!chosen)trackEvent("Category_Selected",{category:slug});
-          }}>{chosen?c.remove:c.add+" +"}</button>
-        </div>;
-      })}
-    </div>
-    <Link data-rfq-start className="button navy selection" href={target} prefetch={false} onClick={close}>{picked.length?c.select+" ("+picked.length+")":c.quote}<Icon/></Link>
-  </div>;
 }
 export function openPanel(which:"products"|"whatsapp"){
   window.dispatchEvent(new CustomEvent("daron:panel",{detail:which}));

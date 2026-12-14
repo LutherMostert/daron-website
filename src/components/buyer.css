@@ -1,0 +1,49 @@
+.buyer-planner,.buyer-board{color:#071f31;scroll-margin-top:94px;line-height:1.5}
+.buyer-planner{margin:0 0 70px;background:#edf4f4;display:grid;grid-template-columns:1fr 2.1fr;gap:clamp(25px,4vw,70px);padding:clamp(22px,4vw,60px);border-top:3px solid #087468}
+.buyer-planner h2,.buyer-board h2,.cap-sheet h2{font:600 clamp(27px,2.6vw,44px)/1.14 var(--font-poppins),sans-serif;letter-spacing:-.045em;text-wrap:balance}
+.buyer-planner p,.buyer-board p{margin-top:16px;line-height:1.65;color:#364f60}
+.buyer-planner form{display:grid;gap:22px;min-width:0}
+.buyer-planner :is(fieldset,label){min-width:0}
+.buyer-planner label,.buyer-planner legend{font-size:14px;font-weight:600;display:grid;gap:8px}
+.buyer-planner :is(select,input:not([type=checkbox]),textarea){width:100%;min-width:0;min-height:48px;background:#fff;border-radius:3px;border:1px solid #8aa4ae;color:#0a2638;padding:9px;font:400 16px/1.4 var(--font-open-sans),sans-serif}
+.buyer-planner input[type=checkbox]{width:19px;height:19px;flex-shrink:0;accent-color:#006d67}
+.buyer-planner :focus-visible,.buyer-board a:focus-visible{outline:3px solid #007766;outline-offset:3px}
+.buyer-planner .plan-lines,.plan-fields{display:grid;gap:9px 14px;grid-template-columns:1fr 1fr;align-items:end}
+.plan-fields{grid-template-columns:1fr 1.3fr 1.2fr}
+.buyer-planner .plan-lines{margin-top:10px}
+.buyer-planner .plan-lines label{display:flex;align-items:center;min-height:39px;cursor:pointer;font-weight:400}
+.plan-fields output{font-size:15px;color:#005954;font-weight:600;align-self:center}
+.plan-actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.plan-actions button{cursor:pointer;min-height:46px;font-weight:600}
+.buyer-planner small{font-size:14px;color:#385366}
+.buyer-planner [role=alert]{color:#8f291d}
+.buyer-board{display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(24px,6vw,105px);margin-bottom:65px}
+.buyer-board nav{display:block}
+.buyer-board nav a,.buyer-board nav button{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-top:1px solid #c4d4d7;font-weight:600;font-size:17px;gap:20px;width:100%;text-align:left;cursor:pointer}
+.buyer-board nav :is(a,button):last-child{border-bottom:1px solid #c4d4d7}
+.buyer-board nav a:hover,.buyer-board nav button:hover{color:#006959}
+.buyer-board nav span{color:#006959;font-size:21px}
+.cap-sheet{display:grid;grid-template-columns:1.5fr 1fr;background:#eef4f4;color:#0b2637;scroll-margin-top:90px;margin:35px 0}
+.cap-sheet article,.cap-sheet aside{padding:clamp(22px,4vw,60px);min-width:0}
+.cap-sheet aside{background:#061d31;color:white;overflow-wrap:anywhere}
+.cap-sheet aside a{display:block;margin:8px 0;color:#87edde}
+.cap-sheet aside p{margin:0 0 25px}
+.cap-sheet .premium-button{margin-top:22px;cursor:pointer}
+.cap-sheet h2{margin:16px 0}
+.cap-sheet h3{font:600 19px/1.4 var(--font-poppins),sans-serif;margin:23px 0 6px}
+.cap-sheet p{line-height:1.6}
+@media(max-width:900px){.cap-sheet{grid-template-columns:1fr}}
+.cap-sheet .cap-banner{display:none}
+@media print{
+ .cap-sheet .cap-banner{display:block;width:100%;height:47mm;object-fit:cover;object-position:center 61%;margin-bottom:5mm}
+ body:has(.cap-sheet) :is(header,footer,dialog,.mobile-dock,button,aside:not(.cap-sheet aside)){display:none!important}
+ body:has(.cap-sheet) :is(body>div,main *,main>*):not(:has(.cap-sheet),.cap-sheet,.cap-sheet *){display:none!important}
+ body:has(.cap-sheet),body:has(.cap-sheet) main,body:has(.cap-sheet) main :has(.cap-sheet){margin:0!important;padding:0!important;display:block!important;background:white!important;width:100%!important;max-width:none!important;min-height:0!important}
+ .cap-sheet{display:block;background:white;margin:0;padding:8mm;break-inside:avoid}
+ .cap-sheet h2{font-size:24pt}
+ .cap-sheet h3{font-size:13pt;margin-top:12pt}
+ .cap-sheet article,.cap-sheet aside{font-size:10.5pt;color:#061d31;background:white;padding:12pt 0;border-top:2pt solid #05645a}
+ .cap-sheet aside a,.cap-sheet aside p{margin:3px 0;color:#061d31}
+}
+@media(max-width:1000px){.buyer-planner,.buyer-board{grid-template-columns:1fr}}
+@media(max-width:670px){.plan-fields,.buyer-planner .plan-lines{grid-template-columns:1fr}.plan-fields{gap:15px}.buyer-planner .plan-lines{gap:0}.buyer-board nav a,.buyer-board nav button{font-size:16px}.buyer-planner .plan-lines label{min-height:44px}.plan-actions button{display:block;width:100%}}

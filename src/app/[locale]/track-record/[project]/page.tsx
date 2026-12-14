@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getCampaign, rigPath } from "@/components/RigCampaign";
 import { PageHero } from "@/components/PageHero";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { QuoteLink } from "@/components/QuoteLink";
@@ -35,6 +36,7 @@ export default async function ProjectPage({ params }: Props) {
   if (!story) notFound();
   const nav = await getTranslations("Nav");
   const home = await getTranslations("PremiumHome");
+  const film = locale === "fr" ? "À l’image" : locale === "pt" ? "No filme" : "In the film";
   return (
     <div className="field-page">
       <PageHero
@@ -55,12 +57,15 @@ export default async function ProjectPage({ params }: Props) {
               aria-label={story.title}
               aria-describedby="film-description"
             />
-            <figcaption id="film-description">{story.description}</figcaption>
+            <figcaption id="film-description"><strong>{story.duration}</strong> · {story.description}</figcaption>
           </figure>
           <div>
-            <p className="field-kicker">{home(story.serviceKey)}</p>
+            <p className="field-kicker">{film}</p>
+            <p>{story.observation}</p>
+            <div className="my-8 border-t border-[var(--color-line)]" />
             <h2>{story.cta}</h2>
-            <p>{story.request}</p>
+            <p>{story.handover}</p>
+            <p className="mt-4">{story.request}</p>
             <div className="field-links">
               <QuoteLink className="premium-button" context={home(story.serviceKey)}>{home("quote")} →</QuoteLink>
               <Link href={story.service} className="field-link">{home(story.serviceKey)} →</Link>
@@ -70,8 +75,9 @@ export default async function ProjectPage({ params }: Props) {
       </section>
       <section className="field-section field-tint">
         <div className="field-wrap field-split">
-          <h2>{home("proofEyebrow")}</h2>
+          <h2>{nav("trackRecord")}</h2>
           <div className="field-routes">
+            <Link href={rigPath}>{getCampaign(locale).title} <span aria-hidden="true">→</span></Link>
             {projects.filter((item) => item.slug !== project).map((item) => (
               <Link key={item.slug} href={`/track-record/${item.slug}`}>{item.title} <span aria-hidden="true">→</span></Link>
             ))}

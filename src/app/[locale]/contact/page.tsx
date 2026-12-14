@@ -1,3 +1,4 @@
+import { getReviewCopy } from "@/lib/rfq-copy";
 import { ContactForm } from "@/components/ContactForm";
 import { WhatsAppLinks } from "@/components/WhatsAppLinks";
 import type { Metadata } from "next";
@@ -21,7 +22,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     <div id="rfq" tabIndex={-1} className="premium-form-panel">
       <p className="premium-eyebrow">{t("formEyebrow")}</p>
       <h2>{t("formTitle")}</h2>
-      <p className="rfq-hint">{t("formHint")}</p>
+      <p className="rfq-hint">{getReviewCopy(locale).hint}</p>
       <ContactForm />
       <div className="rfq-fallback">
         <QuoteLink data-email-only="true" className="rfq-link">{email("button")} ↗</QuoteLink>

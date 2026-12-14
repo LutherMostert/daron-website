@@ -8,6 +8,7 @@ import { Link } from "@/i18n/routing";
 import { getPathname, routing } from "@/i18n/routing";
 import { Container } from "@/components/Container";
 import { InlineRFQ } from "@/components/InlineRFQ";
+import { BrandModels } from "@/components/BasketLines";
 import { AddCatalogue } from "@/components/CatalogueEnquiry";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
@@ -101,6 +102,7 @@ export default async function BrandPage({ params }: { params: Params }) {
           <QuoteLink context={b.name} className="field-quote">
             {t("sendRfq")} <span aria-hidden="true">→</span>
           </QuoteLink>
+          {!!b.keyProducts?.length && <a className="field-back" href="#models">{t("keyProductsHeading")} ↓</a>}
           {partner && partner.catalogues.length > 0 && (
             <a className="field-back" href="#catalogues">{t("cataloguesHeading")} ↓</a>
           )}
@@ -172,20 +174,11 @@ export default async function BrandPage({ params }: { params: Params }) {
           </ul>
 
           {b.keyProducts && b.keyProducts.length > 0 && (
-            <div data-reveal className="mt-14">
+            <div id="models" className="mt-14">
               <h3 className="font-[family-name:var(--font-poppins)] text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-accent-text)]">
                 {t("keyProductsHeading")}
               </h3>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {b.keyProducts.map((p) => (
-                  <li
-                    key={p}
-                    className="rounded-full border border-[var(--color-line)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-navy)]"
-                  >
-                    {p}
-                  </li>
-                ))}
-              </ul>
+              <BrandModels slug={b.slug}/>
             </div>
           )}
         </Container>

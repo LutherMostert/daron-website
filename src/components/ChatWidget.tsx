@@ -1,5 +1,6 @@
 "use client";
 
+import { BriefHandoff } from "./BriefHandoff";
 import { QuoteLink } from "./QuoteLink";
 import { field } from "@/lib/field";
 import { WhatsAppLinks } from "@/components/WhatsAppLinks";
@@ -71,10 +72,10 @@ function saveStored(state: StoredState) {
   }
 }
 
-export function ChatWidget() {
+export function ChatWidget({initiallyOpen=false}:{initiallyOpen?:boolean}) {
   const t = useTranslations("ChatWidget");
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   // Use lazy initial state so sessionStorage restoration happens during the
   // first client render (not in an effect) — avoids React Compiler "cascading
   // renders" warning and produces less flicker.
@@ -133,14 +134,16 @@ export function ChatWidget() {
   useEffect(() => {
     if (!open) return;
     const t = setTimeout(() => {
-      if (lead) {
+      if(aiStatus==="offline"||aiStatus==="checking"){
+        panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+      } else if (lead) {
         inputRef.current?.focus();
       } else {
         firstFieldRef.current?.focus();
       }
     }, 50);
     return () => clearTimeout(t);
-  }, [open, lead]);
+  }, [open, lead, aiStatus]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,7 +173,8 @@ export function ChatWidget() {
     if (open) {
       interacted.current = true;
     } else if (interacted.current) {
-      launcherRef.current?.focus();
+      const launcher=launcherRef.current;
+      (launcher?.offsetWidth ? launcher : document.querySelector<HTMLButtonElement>(".mobile-dock button:last-child"))?.focus({preventScroll:true});
     }
   }, [open]);
 
@@ -298,13 +302,13 @@ export function ChatWidget() {
         trackEvent("AI_Lead_Failed");
         setError(leadError instanceof Error ? leadError.message : t("leadError"));
         setGateSubmitting(false);
+        setAiStatus("offline");
         return;
       }
       setGateSubmitting(false);
 
       setLead(newLead);
-      // Kick off the conversation with a neutral opener — Don's system prompt
-      // already tells him to greet by first name.
+      // Keep the synthetic greeting out of the buyer's quotation draft.
       const opener: Message = { role: "user", content: `Hi Don.` };
       setMessages([opener]);
       void sendToServer(newLead, [opener]);
@@ -349,7 +353,7 @@ export function ChatWidget() {
           ref={launcherRef}
           type="button"
           aria-label={t("openChat")}
-          onClick={() => setOpen(true)}
+          onClick={() => {setAiStatus("checking");setOpen(true);}}
           className="fixed bottom-8 right-8 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-[var(--color-cta)] text-[var(--color-cta-ink)] shadow-lg transition-all hover:scale-105 hover:bg-[var(--color-cta-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 xl:flex"
         >
           <svg
@@ -447,12 +451,12 @@ export function ChatWidget() {
           </div>
 
           {/* Body */}
-          {aiStatus === "checking" && !lead ? (
+          {aiStatus === "checking" ? (
             <p role="status" className="p-5">{t("statusChecking")}</p>
           ) : aiStatus === "offline" ? (
             <div className="flex flex-col gap-5 overflow-y-auto p-6 text-[var(--color-ink)]">
               <h3 className="text-xl font-semibold">{field(locale).help}</h3>
-              <p role="status">{t("statusOffline")}</p>
+              <BriefHandoff messages={messages} vessel={lead?.vessel} close={()=>setOpen(false)}/>
               <QuoteLink className="premium-button" onClick={()=>setOpen(false)}>{field(locale).quote} →</QuoteLink>
               <a className="underline" href={contact.phone.href}>{contact.phone.display}</a>
               <a className="break-all underline" href={"mailto:"+contact.emails.operations}>{contact.emails.operations}</a>
@@ -589,6 +593,7 @@ export function ChatWidget() {
                 </div>
               </div>
 
+              {!streaming&&<BriefHandoff messages={messages} vessel={lead?.vessel} close={()=>setOpen(false)}/>}
               {/* Input */}
               <div className="border-t border-[var(--color-line)] bg-white px-3 py-3 sm:rounded-b-2xl">
                 <div className="flex items-end gap-2">

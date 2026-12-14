@@ -35,6 +35,12 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
             localStorage.setItem("daron:catalogue-enquiry:v1", JSON.stringify([{
               file: "/catalogues/katradis-improved-8-datasheet.pdf", detail: "Sample part 27", quantity: "2 units",
             }]));
+            localStorage.setItem("daron:models:v1", JSON.stringify([{
+              id: "katradis-improved-8", quantity: "37", unit: "m", note: "2 test lines",
+            }]));
+            sessionStorage.setItem("daron:private-draft:v1:port", JSON.stringify({
+              data: { vessel: "Port planner vessel", message: "Test planner handoff" }, until: Date.now() + 600000,
+            }));
             window.testRFQs = [];
             const network = window.fetch.bind(window);
             window.fetch = async (url, init) => {
@@ -43,6 +49,7 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
               window.testRFQs.push({
                 key: data.get("submissionId"), phone: data.get("phone"), category: data.get("category"),
                 items: data.get("items"), catalogue: JSON.parse(data.get("catalogueSelections"))[0]?.detail,
+                modelLines: JSON.parse(data.get("modelLines")), locale: data.get("locale"),
                 files: data.getAll("rfqFile").map(file => file.name),
               });
               if (state === "retry" && window.testRFQs.length === 1) throw new Error("Simulated disconnect");
@@ -53,7 +60,7 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
           const page = await ctx.newPage();
           page.setDefaultTimeout(12000);
           page.on("pageerror", e => errors.push(e.message));
-          const path = (locale === "en" ? "" : "/" + locale) + "/contact?category=offshore&items=hempel,katradis#rfq";
+          const path = (locale === "en" ? "" : "/" + locale) + "/contact?brief=port&category=offshore&items=hempel,katradis#rfq";
           await page.goto(endpoint.origin + path, { waitUntil: "domcontentloaded", timeout: 30000 });
           const form = page.locator("#enquiry-form");
           await form.waitFor();
@@ -61,6 +68,10 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
           const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Page overflow");
           await noOverflow();
           assert.equal(await form.locator(".rfq-items button").count(), 2);
+          assert.ok(await form.locator("[name=rfqFile]").evaluate(el =>
+            Boolean(el.compareDocumentPosition(document.querySelector("#firstName")) & Node.DOCUMENT_POSITION_FOLLOWING)));
+          await page.waitForFunction(() => document.querySelector("[name=vessel]")?.value === "Port planner vessel");
+          assert.equal(await form.locator("[name=message]").inputValue(), "Test planner handoff");
           await form.locator("[name=firstName]").fill("Example Buyer");
           await form.locator("[name=company]").fill("Example Test");
           await form.locator("[name=email]").fill("synthetic@example.invalid");
@@ -78,6 +89,9 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
           await review.waitFor();
           assert.match(await review.innerText(), /demo\.csv/);
           assert.match(await review.innerText(), /Sample part 27/);
+          assert.match(await review.innerText(), /Improved 8 · 37 m · 2 test lines/i);
+          assert.match(await review.innerText(), /Test Vessel/);
+          assert.doesNotMatch(await review.innerText(), /Port planner vessel/);
           await noOverflow();
           await review.locator(".rfq-review-actions button").first().click();
           assert.equal(await form.locator("[name=company]").inputValue(), "Example Test");
@@ -96,6 +110,14 @@ test("desktop and mobile RFQ, review, upload, retry and confirmation", { skip: !
           assert.equal(calls.length, state === "retry" ? 2 : 1);
           assert.ok(calls[0].key && calls.at(-1).key === calls[0].key);
           assert.deepEqual(calls[0].files, ["demo.csv", "notes.txt"]);
+          assert.deepEqual(calls[0].modelLines, [{ id: "katradis-improved-8", quantity: "37", unit: "m", note: "2 test lines" }]);
+          assert.equal(calls[0].locale, locale);
+          assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("daron:models:v1") || "[]").length), state === "stored" ? 1 : 0);
+          assert.equal(await page.evaluate(() => Boolean(sessionStorage.getItem("daron:private-draft:v1:port"))), state === "stored");
+          const [receipt] = await Promise.all([
+            page.waitForEvent("download"), page.locator(".intake-result button.rfq-link").first().click(),
+          ]);
+          assert.equal(receipt.suggestedFilename(), "Daron-RFQ-BROWSER-TEST.txt");
           assert.equal(calls[0].items, "hempel,katradis");
           assert.equal(calls[0].category, "Oil & gas / offshore");
           assert.equal(calls[0].phone, "+264 81 000 0000");

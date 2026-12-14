@@ -1,223 +1,59 @@
-import { WhatsAppLinks } from "@/components/WhatsAppLinks";
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { buildMetadata } from "@/lib/seo";
+import {setRequestLocale} from "next-intl/server";
+import {buildMetadata} from "@/lib/seo";
+import {Link} from "@/i18n/routing";
+import {Container} from "@/components/Container";
+import {PageHero} from "@/components/PageHero";
+import {QuoteLink} from "@/components/QuoteLink";
+import {StartChat} from "@/components/StartChat";
+import "@/components/buyer.css";
 
-import { Link } from "@/i18n/routing";
-import { Container } from "@/components/Container";
-import { InlineRFQ } from "@/components/InlineRFQ";
-import { PageHero } from "@/components/PageHero";
-import { RfqPipeline } from "@/components/RfqPipeline";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Meta" });
-  return buildMetadata({
-    locale,
-    path: "/ai",
-    title: t("aiTitle"),
-    description: t("aiDescription"),
-  });
+const copy={
+  en:{
+    title:"Prepare a request with Don", eyebrow:"Daron Namibia  /  AI assistant",
+    intro:"Describe what you need in your own words. Don can help organise a list and flag missing details. You review the request and attach your documents before you send it.",
+    action:"Ask Don", direct:"Upload a list", section:"What are you buying?",
+    detail:"For provisions, start with crew numbers and days at sea. For parts, use the maker and model. For offshore supply, include the delivery point and deadline.",
+    links:["Plan provisions for a port call","Check brands and product families","Prepare for an offshore mobilisation"],
+    note:"Don cannot confirm price, stock, suitability or delivery. The Daron team reviews your request. Keep confidential documents out of chat."
+  },
+  fr:{
+    title:"Préparez votre demande avec Don", eyebrow:"Daron Namibia  /  Assistant IA",
+    intro:"Décrivez vos besoins. Don peut organiser votre liste et vous indiquer les précisions à apporter. Relisez votre demande et joignez vos documents avant de l’envoyer.",
+    action:"Consulter Don",direct:"Joindre une liste",section:"Que recherchez-vous ?",
+    detail:"Pour les vivres, indiquez l’effectif et la durée en mer. Pour les pièces, précisez la marque et le modèle. Pour l’offshore, indiquez le point de livraison et la date limite.",
+    links:["Planifier les vivres en escale","Consulter les marques et les gammes","Préparer une mobilisation offshore"],
+    note:"Seule l’équipe Daron peut confirmer le prix, la disponibilité, l’adéquation et les délais. Ne partagez aucun document confidentiel dans la conversation."
+  },
+  pt:{
+    title:"Prepare o seu pedido com o Don",eyebrow:"Daron Namibia  /  Assistente de IA",
+    intro:"Descreva o que procura. O Don pode organizar a lista e indicar dados em falta. Reveja o pedido e anexe os documentos antes de o enviar.",
+    action:"Falar com o Don",direct:"Anexar uma lista",section:"O que pretende comprar?",
+    detail:"Para provisões, indique a tripulação e os dias no mar. Para peças, inclua a marca e o modelo. Para fornecimentos offshore, indique o ponto de entrega e o prazo.",
+    links:["Planear provisões para uma escala","Consultar marcas e gamas","Preparar uma mobilização offshore"],
+    note:"Só a equipa da Daron pode confirmar preços, disponibilidade, adequação e prazos de entrega. Não partilhe documentos confidenciais na conversa."
+  }
+};
+type Props={params:Promise<{locale:string}>};
+const forLocale=(locale:string)=>copy[locale as keyof typeof copy]||copy.en;
+export async function generateMetadata({params}:Props){
+  const {locale}=await params,c=forLocale(locale);
+  return buildMetadata({locale,path:"/ai",title:c.title,description:c.intro});
 }
-
-// Source: Don build session summary, 2026-04-22 (platform corrected to
-// Dual branding rule:
-// "Don" = friendly/personal name, "Daron AI assistant" = formal product label.
-// Header/footer CTAs stay "Daron AI assistant"; in-page body uses "Don".
-
-export default async function AiPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
+export default async function AiPage({params}:Props){
+  const {locale}=await params,c=forLocale(locale);
   setRequestLocale(locale);
-  const t = await getTranslations("AI");
-
-  const capabilities = [
-    { title: t("cap1Title"), body: t("cap1Body") },
-    { title: t("cap2Title"), body: t("cap2Body") },
-    { title: t("cap3Title"), body: t("cap3Body") },
-    { title: t("cap4Title"), body: t("cap4Body") },
-    { title: t("cap5Title"), body: t("cap5Body") },
-    { title: t("cap6Title"), body: t("cap6Body") },
-  ];
-
-  const techStack = [
-    { capability: t("tech1Cap"), tech: t("tech1Tech") },
-    { capability: t("tech2Cap"), tech: t("tech2Tech") },
-    { capability: t("tech3Cap"), tech: t("tech3Tech") },
-    { capability: t("tech4Cap"), tech: t("tech4Tech") },
-    { capability: t("tech5Cap"), tech: t("tech5Tech") },
-    { capability: t("tech6Cap"), tech: t("tech6Tech") },
-    { capability: t("tech7Cap"), tech: t("tech7Tech") },
-  ];
-
-  const loopItems = [
-    { title: t("human1Title"), body: t("human1Body") },
-    { title: t("human2Title"), body: t("human2Body") },
-    { title: t("human3Title"), body: t("human3Body") },
-  ];
-
-  return (
-    <>
-      <PageHero
-        eyebrow={t("heroEyebrow")}
-        title={t("heroTitle")}
-        intro={t("heroIntro")}
-        image={{ src: "/images/site/drydock/african-network-map.jpg" }}
-      >
-        <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
-          <WhatsAppLinks className="rounded-full bg-[var(--color-cta)] px-6 py-3 text-center text-base font-semibold text-[var(--color-cta-ink)] transition-colors hover:bg-[var(--color-cta-deep)]" />
-          <Link
-            href="#how-it-works"
-            className="rounded-full border border-white/30 px-6 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            {t("howItWorks")}
-          </Link>
-        </div>
-      </PageHero>
-
-      {/* Built on enterprise-grade AI */}
-      <section id="how-it-works" className="bg-white py-20 sm:py-24">
-        <Container>
-          <div className="grid gap-12 md:grid-cols-[1fr_2fr] md:items-start">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-                {t("enterpriseEyebrow")}
-              </p>
-              <h2 className="mt-3 font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-                {t("enterpriseHeading")}
-              </h2>
-            </div>
-            <div className="space-y-5 text-base leading-relaxed text-[var(--color-mute)]">
-              <p>{t.rich("enterpriseP1", { strong: (chunks) => <strong>{chunks}</strong> })}</p>
-              <p>{t("enterpriseP2")}</p>
-              <p>{t("enterpriseP3")}</p>
-            </div>
-          </div>
-
-          <RfqPipeline />
-        </Container>
-      </section>
-
-      {/* What Don does — 6 capability cards */}
-      <section className="bg-[var(--color-sand)] py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-            {t("capEyebrow")}
-          </p>
-          <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-            {t("capHeading")}
-          </h2>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {capabilities.map((cap, idx) => (
-              <article
-                key={cap.title}
-                className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm"
-              >
-                <p className="font-[family-name:var(--font-poppins)] text-xs font-semibold tracking-wider text-[var(--color-accent-text)]">
-                  0{idx + 1}
-                </p>
-                <h3 className="mt-2 font-[family-name:var(--font-poppins)] text-lg font-semibold text-[var(--color-navy)]">
-                  {cap.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-mute)]">
-                  {cap.body}
-                </p>
-              </article>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Human-in-the-loop */}
-      <section className="bg-[var(--color-navy)] py-20 text-white sm:py-24">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:items-center">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
-                {t("humanEyebrow")}
-              </p>
-              <h2 className="mt-3 font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">
-                {t("humanHeading")}
-              </h2>
-            </div>
-            <ul className="space-y-5">
-              {loopItems.map((item) => (
-                <li
-                  key={item.title}
-                  className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
-                >
-                  <p className="font-[family-name:var(--font-poppins)] text-base font-semibold text-[var(--color-accent)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-white/85">
-                    {item.body}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
-
-      {/* Technology stack */}
-      <section className="bg-white py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-            {t("techEyebrow")}
-          </p>
-          <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-            {t("techHeading")}
-          </h2>
-          <div className="mt-10 overflow-hidden rounded-2xl border border-[var(--color-line)]">
-            <table className="w-full border-collapse text-sm">
-              <thead className="bg-[var(--color-navy)] text-white">
-                <tr>
-                  <th className="p-4 text-left font-[family-name:var(--font-poppins)] text-xs font-semibold uppercase tracking-wider">
-                    {t("techColCapability")}
-                  </th>
-                  <th className="p-4 text-left font-[family-name:var(--font-poppins)] text-xs font-semibold uppercase tracking-wider">
-                    {t("techColTechnology")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {techStack.map((row, idx) => (
-                  <tr
-                    key={row.capability}
-                    className={
-                      idx % 2 === 0
-                        ? "bg-white"
-                        : "bg-[var(--color-sand)]"
-                    }
-                  >
-                    <td className="p-4 font-semibold text-[var(--color-navy)]">
-                      {row.capability}
-                    </td>
-                    <td className="p-4 text-[var(--color-ink)]">
-                      {row.tech}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-[var(--color-mute)]">
-            {t.rich("techNote", { strong: (chunks) => <strong>{chunks}</strong> })}
-          </p>
-        </Container>
-      </section>
-
-      <InlineRFQ
-        heading={t("rfqHeading")}
-        body={t("rfqBody")}
-      />
-    </>
-  );
+  const destinations=["/port-call-checklist#planner","/brands","/rig-mobilisation"];
+  return <div className="field-page">
+    <PageHero title={c.title} eyebrow={c.eyebrow} intro={c.intro} image={{src:"/images/field/044.webp"}}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <StartChat label={c.action}/>
+        <QuoteLink className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{c.direct}</QuoteLink>
+      </div>
+    </PageHero>
+    <Container><section className="buyer-board mt-16">
+      <div><h2>{c.section}</h2><p>{c.detail}</p></div>
+      <div><nav aria-label={c.section}>{c.links.map((name,i)=><Link key={name} href={destinations[i]}>{name}<span aria-hidden="true">→</span></Link>)}</nav>
+        <p className="text-sm">{c.note}</p></div>
+    </section></Container>
+  </div>;
 }

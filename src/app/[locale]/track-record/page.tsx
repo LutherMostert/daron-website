@@ -6,13 +6,37 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getProjects } from "./projects";
 import { Link, getPathname } from "@/i18n/routing";
 import { Container } from "@/components/Container";
-import { RigCampaign } from "@/components/RigCampaign";
-import { CountUp } from "@/components/CountUp";
+import { getCampaign, rigPath, RigCampaign } from "@/components/RigCampaign";
 import { PageHero } from "@/components/PageHero";
 import { InlineRFQ } from "@/components/InlineRFQ";
 import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+
+function trackCopy(locale: string) {
+  const content = {
+    en: {
+      title: "Marine and offshore projects in Namibia",
+      intro: "Explore a two-year rig supply campaign, quayside operations in Walvis Bay and technical work in dry dock.",
+      films: "On the quay in Walvis Bay",
+      sapura: "After 13 months in cold stack, Sapura Berani returned to service in 11 days. The reactivation work included the galley, laundry and sanitation, with parts made on site.",
+    },
+    fr: {
+      title: "Projets maritimes et offshore en Namibie",
+      intro: "Découvrez deux ans de ravitaillement de plateformes, les opérations à quai à Walvis Bay et les interventions techniques en cale sèche.",
+      films: "Sur le quai à Walvis Bay",
+      sapura: "Après treize mois de désarmement, Sapura Berani a été remise en service en onze jours. Le chantier a porté sur la cuisine, la buanderie et les sanitaires, avec des pièces fabriquées sur place.",
+    },
+    pt: {
+      title: "Projetos marítimos e offshore na Namíbia",
+      intro: "Conheça dois anos de abastecimento de plataformas, as operações no cais de Walvis Bay e os trabalhos técnicos em doca seca.",
+      films: "No cais de Walvis Bay",
+      sapura: "Após treze meses de imobilização, a Sapura Berani foi reativada em onze dias. Os trabalhos abrangeram a cozinha, a lavandaria e as instalações sanitárias, com peças fabricadas no local.",
+    },
+  };
+  return content[locale === "fr" || locale === "pt" ? locale : "en"];
+}
 
 export async function generateMetadata({
   params,
@@ -20,12 +44,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "TrackRecord" });
+  const copy = trackCopy(locale);
   return buildMetadata({
     locale,
     path: "/track-record",
-    title: t("heroTitle"),
-    description: t("heroIntro"),
+    title: copy.title,
+    description: copy.intro,
   });
 }
 
@@ -57,10 +81,9 @@ export default async function TrackRecordPage({
   setRequestLocale(locale);
   const t = await getTranslations("TrackRecord");
   const tDry = await getTranslations("DryDock");
-  const tWhy = await getTranslations("WhyDaron");
+  const copy = trackCopy(locale);
 
   const nav = await getTranslations("Nav");
-  const home = await getTranslations("PremiumHome");
   const projects = getProjects(locale);
   const breadcrumb = {
     "@context": "https://schema.org",
@@ -80,14 +103,17 @@ export default async function TrackRecordPage({
     <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
-        title={t("heroTitle")}
-        intro={t("heroIntro")}
+        title={copy.title}
+        intro={copy.intro}
         image={{ src: "/images/field/176.webp" }}
-      />
+      >
+        <Link className="field-back" href={rigPath}>{getCampaign(locale).link} →</Link>
+      </PageHero>
 
+      <RigCampaign locale={locale} />
       <section className="field-section">
         <div className="field-wrap">
-          <h2>{home("proofEyebrow")}</h2>
+          <h2>{copy.films}</h2>
           <div className="field-index">
             {projects.map((project) => (
               <Link key={project.slug} href={"/track-record/" + project.slug}>
@@ -103,59 +129,22 @@ export default async function TrackRecordPage({
         </div>
       </section>
 
-      {/* Headline numbers */}
-      <RigCampaign locale={locale} />
-      <section className="bg-[var(--color-navy)] py-16 text-white">
-        <Container className="grid gap-8 md:grid-cols-3 md:gap-12">
-          <div data-reveal>
-            <p className="font-[family-name:var(--font-poppins)] text-5xl font-bold text-[var(--color-accent)] sm:text-6xl">
-              <CountUp to={11} separator={false} />
-              <span className="ml-1 text-2xl font-semibold text-white sm:text-3xl">
-                {tWhy("stat1Suffix")}
-              </span>
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
-              {tWhy("stat1Label")}
-            </p>
-          </div>
-          <div data-reveal style={{ "--reveal-delay": "90ms" } as React.CSSProperties}>
-            <p className="font-[family-name:var(--font-poppins)] text-5xl font-bold text-[var(--color-accent)] sm:text-6xl">
-              <CountUp to={2500} suffix="+" />
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
-              {tWhy("stat2Label")}
-            </p>
-          </div>
-          <div data-reveal style={{ "--reveal-delay": "180ms" } as React.CSSProperties}>
-            <p className="font-[family-name:var(--font-poppins)] text-5xl font-bold text-[var(--color-accent)] sm:text-6xl">
-              <CountUp to={10} prefix=">" separator={false} />
-              <span className="ml-1 text-2xl font-semibold text-white sm:text-3xl">
-                {tWhy("stat3Suffix")}
-              </span>
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
-              {tWhy("stat3Label")}
-            </p>
-          </div>
-        </Container>
-      </section>
-
       {/* Featured operation — Sapura Berani */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-[var(--color-navy)] py-20 sm:py-24">
         <Container className="max-w-3xl">
           <div data-reveal>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
               {t("sapuraEyebrow")}
             </p>
-            <h2 className="mt-3 font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
+            <h2 className="mt-3 font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-white sm:text-3xl md:text-4xl">
               {t("sapuraTitle")}
             </h2>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--color-mute)]">
-              {t("sapuraBody")}
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85">
+              {copy.sapura}
             </p>
             <Link
               href="/insights/reviving-sapura-berani"
-              className="mt-6 inline-flex items-center rounded-full bg-[var(--color-navy)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-navy-soft)]"
+              className="mt-6 inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline"
             >
               {t("sapuraCta")} &rarr;
             </Link>
@@ -200,10 +189,10 @@ export default async function TrackRecordPage({
             ))}
           </ul>
           <Link
-            href="/industries/oil-and-gas"
+            href={rigPath}
             className="mt-10 inline-flex items-center font-semibold text-[var(--color-navy)] underline-offset-4 hover:underline"
           >
-            {t("rigsCta")} &rarr;
+            {getCampaign(locale).link} &rarr;
           </Link>
         </Container>
       </section>

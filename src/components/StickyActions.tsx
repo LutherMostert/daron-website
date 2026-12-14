@@ -1,5 +1,7 @@
 "use client";
 
+import {useEffect,useState} from "react";
+import {usePathname} from "@/i18n/routing";
 import { openPanel } from "./FieldTools";
 import { QuoteLink } from "@/components/QuoteLink";
 
@@ -12,13 +14,23 @@ import { contact } from "@/lib/site";
  * The flow spacer keeps the bar from covering the footer's last lines.
  */
 export function StickyActions() {
+  const path=usePathname();
+  const [beyondHero,setBeyondHero]=useState(false);
+  useEffect(()=>{
+    if(path!=="/")return;
+    const target=document.querySelector(".hero .actions");
+    if(!target)return;
+    const io=new IntersectionObserver(([entry])=>setBeyondHero(!entry.isIntersecting&&entry.boundingClientRect.top<80),{rootMargin:"-72px 0px 0px 0px"});
+    io.observe(target);
+    return ()=>io.disconnect();
+  },[path]);
   const t = useTranslations("Sticky");
   const tChat = useTranslations("ChatWidget");
 
   return (
     <>
       <div aria-hidden="true" className="h-14 xl:hidden" />
-      <div className="mobile-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-px border-t border-[var(--color-line)] bg-[var(--color-line)] pb-[env(safe-area-inset-bottom)] xl:hidden">
+      <div hidden={path==="/"&&!beyondHero} className="mobile-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-px border-t border-[var(--color-line)] bg-[var(--color-line)] pb-[env(safe-area-inset-bottom)] xl:hidden">
         <QuoteLink
           className="flex items-center justify-center gap-2 bg-[var(--color-cta)] py-3.5 text-center text-sm font-semibold text-[var(--color-cta-ink)]"
         >

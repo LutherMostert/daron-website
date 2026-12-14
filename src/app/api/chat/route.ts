@@ -180,7 +180,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid message history." }, { status: 400 });
   }
 
-  const system = buildDonSystemPrompt(body.lead) + localeInstruction(body.locale);
+  const system = buildDonSystemPrompt() + localeInstruction(body.locale);
   const failures: string[] = [];
 
   for (const provider of providerOrder()) {

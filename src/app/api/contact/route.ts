@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { persistLead, recordReceipt, reserveRfq } from "@/lib/lead-store";
-import { postSignedWebhook, sendOperationsEmail } from "@/lib/lead-notifications";
+import { postSignedWebhook, sendOperationsEmail, sendCustomerAcknowledgement } from "@/lib/lead-notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contact } from "@/lib/site";
 import { parseContact, buildRfqEmail } from "@/lib/rfq";
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   // Keep the original single-file shape for integrations. Avoid duplicating
   // the first attachment in the stored or signed payload.
   const uploads = { attachment, additionalAttachments: additionalAttachments.length ? additionalAttachments : undefined };
-  const entry = { timestamp, source: "daron-website:contact-form", ...fields, ...uploads, ip };
+  const assignment = { stage: "new", owner: null, queue: fields.queue };
+  const entry = { timestamp, source: "daron-website:contact-form", ...fields, ...assignment, ...uploads, ip };
   const kind = fields.requestType === "quote" ? "contact" : "enquiry";
   let reference: string;
   try {
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
   }
 
   const { text, html, subject } = buildRfqEmail(fields, reference, timestamp, attachment, additionalAttachments);
-  const payload = JSON.stringify({ text, reference, ...uploads, request: fields });
+  const payload = JSON.stringify({ text, reference, timestamp, assignment, ...uploads, request: fields });
   const secret = process.env.CHAT_LEAD_WEBHOOK_SECRET;
   const signature = secret ? `sha256=${createHmac("sha256", secret).update(payload).digest("hex")}` : undefined;
   let providerMessageId: string | undefined;
@@ -90,8 +91,28 @@ export async function POST(request: Request) {
   ]);
   const emailAccepted = email.status === "fulfilled" && email.value;
   const webhookAccepted = hook.status === "fulfilled" && hook.value;
+  const enabled = process.env.RFQ_CUSTOMER_ACK_ENABLED === "true";
+  let acknowledgement: "disabled" | "skipped" | "failed" | "accepted" = enabled ? "skipped" : "disabled";
+  let acknowledgementId: string | undefined;
+  if (enabled && (emailAccepted || webhookAccepted)) {
+    // Limits per mailbox apply in addition to the IP quota, including where
+    // multiple submitters try different names for the same address.
+    try {
+      const digest = createHash("sha256").update(fields.email.toLowerCase()).digest("hex");
+      const quota = await checkRateLimit("rfq-ack:" + digest, { windowMs: 3600000, max: 3 });
+      if (quota.allowed) {
+        acknowledgementId = await sendCustomerAcknowledgement({
+          recipient: fields.email, reference, locale: fields.locale,
+        });
+        acknowledgement = acknowledgementId ? "accepted" : "failed";
+      }
+    } catch {
+      acknowledgement = "failed";
+    }
+  }
   try {
     await recordReceipt(reference, {
+      acknowledgement, acknowledgementId,
       checkedAt: new Date().toISOString(), emailAccepted, webhookAccepted, providerMessageId,
     });
   } catch {

@@ -62,6 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/brands/hammelmann", priority: 0.7, cf: "monthly" },
     { path: "/brands/industrial-scientific", priority: 0.7, cf: "monthly" },
     { path: "/why-daron", priority: 0.8, cf: "monthly" },
+    { path: "/track-record/rig-supply-namibia", priority: 0.9, cf: "monthly" },
+    { path: "/services/ship-supply-luderitz", priority: 0.8, cf: "monthly" },
     { path: "/track-record/seven-borealis", priority: 0.8, cf: "monthly" },
     { path: "/track-record/warehouse-to-quay", priority: 0.8, cf: "monthly" },
     { path: "/track-record/alongside-walvis-bay", priority: 0.8, cf: "monthly" },

@@ -26,7 +26,8 @@ function load(file, dependencies, { env = {}, fetch, window } = {}) {
 
 const site = load("src/lib/site.ts", {});
 const context = load("src/lib/enquiry-context.ts", { "./site": site });
-const rfq = load("src/lib/rfq.ts", { "./enquiry-context": context });
+const productIndex = load("src/lib/product-index.ts", { "./site": site });
+const rfq = load("src/lib/rfq.ts", { "./enquiry-context": context, "./product-index": productIndex });
 const uploads = load("src/lib/rfq-uploads.ts", { "./rfq": rfq });
 const ops = "operations@example.invalid";
 const fakeSite = { contact: { emails: { operations: ops } } };
@@ -63,6 +64,7 @@ function setup(options = {}) {
   const env = { NODE_ENV: "production", RESEND_API_KEY: "dummy", RFQ_FROM_EMAIL: "tester@example.invalid",
     RFQ_TO_EMAIL: "copy@example.invalid", CONTACT_WEBHOOK_URL: "https://webhook.example.invalid/test",
     CHAT_LEAD_WEBHOOK_SECRET: "dummy-signing-key" };
+  if (options.ack) env.RFQ_CUSTOMER_ACK_ENABLED = "true";
   const fetch = async (url, init) => {
     calls.webhooks.push({ url, init });
     return new Response("", { status: options.webhook ? 202 : 503 });
@@ -70,7 +72,7 @@ function setup(options = {}) {
   class Resend {
     emails = { send: async (message, opts) => {
       calls.emails.push({ message, opts });
-      if (options.emailDown) throw Error("Provider unavailable");
+      if (options.emailDown || (options.ackDown && calls.emails.length > 1)) throw Error("Provider unavailable");
       return options.noId ? { error: null } : { data: { id: "acceptance-id" }, error: null };
     } };
   }
@@ -80,7 +82,7 @@ function setup(options = {}) {
   }, { env, fetch });
   const { POST } = load("src/app/api/contact/route.ts", {
     "@/lib/lead-store": leadStore, "@/lib/lead-notifications": notifications,
-    "@/lib/rate-limit": { getClientIp: () => "loopback", checkRateLimit: async () => options.limit || { allowed: true } },
+    "@/lib/rate-limit": { getClientIp: () => "loopback", checkRateLimit: async key => options.ackLimited && key.startsWith("rfq-ack:") ? { allowed: false } : options.limit || { allowed: true } },
     "@/lib/site": fakeSite, "@/lib/rfq": rfq, "@/lib/rfq-uploads": uploads,
   }, { env, fetch });
   const id = randomUUID();
@@ -148,6 +150,74 @@ test("reviewed multi-file RFQ reaches storage, operations email, signed webhook 
   });
 });
 
+test("an exact model list alone carries quantities, notes and queue through storage, webhook and operations", async () => {
+  const { calls, submit } = setup({ webhook: true });
+  const lines = [
+    { id: "hempel-globic", quantity: "20", unit: "L", note: "Colour <confirm>" },
+    { id: "katradis-improved-8", quantity: "40", unit: "m", note: "Two lines" },
+  ];
+  const r = await submit({ items: "", category: "", message: "", modelLines: JSON.stringify(lines), locale: "pt", briefSource: "port", queue: "arbitrary" });
+  assert.equal(r.status, 200);
+  const lead = calls.leads[0];
+  assert.equal(lead.stage, "new");
+  assert.equal(lead.owner, null);
+  assert.equal(lead.queue, "technical");
+  assert.equal(lead.locale, "pt");
+  assert.equal(lead.briefSource, "port");
+  assert.equal(lead.category, "Coatings / surface preparation");
+  assert.equal(lead.modelLines[1].name, "IMPROVED 8");
+  const hook = JSON.parse(calls.webhooks[0].init.body);
+  assert.deepEqual(hook.assignment, { stage: "new", owner: null, queue: "technical" });
+  assert.deepEqual(hook.request.modelLines, lead.modelLines);
+  assert.match(calls.emails[0].message.html, /Hempel Globic · 20 L · Colour &lt;confirm&gt;/);
+  assert.match(calls.emails[0].message.text, /Katradis IMPROVED 8 · 40 m · Two lines/);
+  assert.equal(calls.emails.length, 1);
+  assert.equal(calls.receipts[0].acknowledgement, "disabled");
+});
+
+test("unknown model or invalid quantity cannot reach notification or storage", async () => {
+  const { calls, submit } = setup();
+  for (const line of [
+    { id: "unknown", quantity: "2", unit: "pc", note: "" },
+    { id: "katradis-improved-8", quantity: "-5", unit: "m", note: "" },
+  ]) assert.equal((await submit({ modelLines: JSON.stringify([line]) })).status, 400);
+  assert.equal(calls.leads.length + calls.emails.length + calls.webhooks.length, 0);
+});
+
+test("an enabled acknowledgement is reference-only, rate-limited and idempotent", async () => {
+  const { calls, submit } = setup({ ack: true });
+  const fields = { locale: "fr", category: "Ship chandlery" };
+  const a = await (await submit(fields, [["hello.txt", "Private notes"]])).json();
+  const b = await (await submit(fields, [["hello.txt", "Private notes"]])).json();
+  assert.equal(a.reference, b.reference);
+  assert.equal(calls.leads[0].queue, "commercial");
+  assert.equal(calls.emails.length, 2);
+  const ack = calls.emails[1];
+  assert.deepEqual(ack.message.to, [example.email]);
+  assert.equal(ack.message.replyTo, ops);
+  assert.ok(ack.message.subject.includes(a.reference));
+  assert.match(ack.message.subject, /Demande reçue/);
+  assert.equal(ack.opts.idempotencyKey, "daron/receipt/" + a.reference);
+  assert.equal(ack.message.attachments, undefined);
+  for (const value of [example.company, example.firstName, example.message, example.vessel, "hello.txt"]) assert.ok(!ack.message.text.includes(value));
+  assert.equal(calls.receipts[0].acknowledgement, "accepted");
+  assert.equal(calls.receipts[0].acknowledgementId, "acceptance-id");
+  assert.equal(a.acknowledgementId, undefined);
+});
+
+test("receipt errors never duplicate the lead or override the operations result", async () => {
+  for (const [options, status, state, count] of [
+    [{ ackLimited: true }, 200, "skipped", 1],
+    [{ ackDown: true }, 200, "failed", 2],
+    [{ emailDown: true }, 503, "skipped", 1],
+  ]) {
+    const { calls, submit } = setup({ ack: true, ...options });
+    assert.equal((await submit()).status, status);
+    assert.equal(calls.emails.length, count);
+    assert.equal(calls.receipts[0].acknowledgement, state);
+  }
+});
+
 test("racing or repeated submissions from the same review alert operations once", async () => {
   const { calls, submit } = setup();
   const raced = await Promise.all([submit(), submit()]);
@@ -188,7 +258,30 @@ test("honeypots, forged product strings, spoofed Office files, invalid content a
     assert.equal((await submit({}, [file])).status, 400);
   }
   assert.equal((await submit({}, Array(6).fill(["file.txt", "a"]))).status, 413);
-  assert.equal((await submit({}, [["one.txt", Buffer.alloc(3 * 1024 * 1024)], ["two.txt", Buffer.alloc(2 * 1024 * 1024)]])).status, 413);
+  // Feed the handler an incoming byte stream. A FormData Request models the
+  // outgoing encoder, which can enqueue after cancellation in Node 24.
+  const large = new FormData();
+  for (const [key, value] of Object.entries(example)) large.set(key, value);
+  large.append("rfqFile", new File([Buffer.alloc(3 * 1024 * 1024)], "one.txt"));
+  large.append("rfqFile", new File([Buffer.alloc(2 * 1024 * 1024)], "two.txt"));
+  const wire = new Response(large);
+  const bytes = new Uint8Array(await wire.arrayBuffer());
+  let offset = 0, cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (offset >= bytes.length) return controller.close();
+      const chunk = bytes.subarray(offset, offset + 64 * 1024);
+      offset += chunk.length;
+      controller.enqueue(chunk);
+    },
+    cancel() { cancelled = true; },
+  });
+  const multipart = new Request("https://example.invalid/api/contact", {
+    method: "POST", headers: wire.headers, body: stream, duplex: "half",
+  });
+  assert.equal(multipart.headers.has("Content-Length"), false);
+  assert.equal((await POST(multipart)).status, 413);
+  assert.ok(cancelled && offset < bytes.length, "stop reading before the end of the upload");
   const request = new Request("https://example.invalid/api/contact", { method: "POST",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "x".repeat(140000) }) });
   assert.equal(request.headers.has("Content-Length"), false);

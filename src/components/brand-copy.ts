@@ -165,6 +165,16 @@ const pt: Record<string, Profile> = {
   },
 };
 
+// Keep the scope and territory of each appointment consistent with its English brand profile.
+const appointments: Record<string, [string, string]> = {
+  hempel: ["Distributeur agréé Hempel en Namibie","Distribuidor autorizado Hempel na Namíbia"],
+  orlichem: ["Distributeur exclusif Orlichem en Namibie","Distribuidor exclusivo Orlichem na Namíbia"],
+  hammelmann: ["Distributeur exclusif Hammelmann en Namibie","Distribuidor exclusivo Hammelmann na Namíbia"],
+  honeywell: ["Distributeur Honeywell pour la détection de gaz en Namibie","Distribuidor de deteção de gases Honeywell na Namíbia"],
+  "blackline-safety": ["Distributeur Blackline Safety en Namibie","Distribuidor Blackline Safety na Namíbia"],
+  "industrial-scientific": ["Distributeur Industrial Scientific en Namibie","Distribuidor Industrial Scientific na Namíbia"],
+};
+
 export function localizeBrand(brand: Brand, locale: string): Brand {
   if (brand.slug === "katradis") return localizeKatradisBrand(brand, locale);
   const profile = locale === "pt" ? pt[brand.slug] : locale === "fr" ? fr[brand.slug] : undefined;
@@ -172,12 +182,9 @@ export function localizeBrand(brand: Brand, locale: string): Brand {
   return {
     ...brand,
     tagline: profile.title,
-    distributorTier: locale === "pt" ? "Pedidos " + brand.partnerName + " · Walvis Bay" : "Demandes " + brand.partnerName + " · Walvis Bay",
+    distributorTier: appointments[brand.slug]?.[locale === "fr" ? 0 : 1] ?? brand.distributorTier,
     intro: profile.intro,
     sectors: profile.sectors,
     ranges: profile.ranges.map(([title, body]) => ({ title, body })),
-    keyProducts: brand.slug === "blackline-safety"
-      ? ["G6", "G7", "G7c", "G8", "G7 EXO", "EXO 8", "Blackline Live", "Blackline Analytics"]
-      : brand.keyProducts,
   };
 }

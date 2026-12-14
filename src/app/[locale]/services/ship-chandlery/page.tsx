@@ -1,3 +1,4 @@
+import { luderitz, luderitzPath } from "../luderitz";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -162,6 +163,9 @@ export default async function ShipChandleryPage({
               ))}
               <li>
                 <Link href="/brands/katradis" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent-text)] underline underline-offset-4">{t("katradisLink")} &rarr;</Link>
+              </li>
+              <li>
+                <Link className="field-link" href={luderitzPath}>{luderitz(locale).title} →</Link>
               </li>
               <li>
                 <Link className="field-link" href="/track-record/alongside-walvis-bay">{nav("trackRecord")} →</Link>

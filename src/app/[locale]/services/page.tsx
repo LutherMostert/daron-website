@@ -1,3 +1,4 @@
+import { luderitz, luderitzPath } from "./luderitz";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InlineRFQ } from "@/components/InlineRFQ";
@@ -14,8 +15,8 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Meta" });
-  return buildMetadata({ locale, path: "/services", title: t("servicesTitle"), description: t("servicesDescription") });
+  const t = await getTranslations({ locale, namespace: "Services" });
+  return buildMetadata({ locale, path: "/services", title: t("heroTitle"), description: t("heroIntro") });
 }
 
 const services = [
@@ -57,6 +58,7 @@ export default async function ServicesPage({ params }: Props) {
                 <Link href={href} key={key}>{home(key)} <span aria-hidden="true">→</span></Link>
               ))}
             </div>
+            <Link className="field-link mt-3" href={luderitzPath}>{luderitz(locale).title} →</Link>
           </div>
           <div className="field-media"><Image src="/images/field/192.webp" fill alt={home("serviceAlt")} sizes="(max-width: 760px) 88vw, 42vw" /></div>
         </div>

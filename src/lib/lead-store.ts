@@ -36,6 +36,8 @@ export type NotificationReceipt = {
   emailAccepted: boolean;
   webhookAccepted: boolean;
   providerMessageId?: string;
+  acknowledgement?: "disabled" | "skipped" | "failed" | "accepted";
+  acknowledgementId?: string;
 };
 
 export async function recordReceipt(reference: string, receipt: NotificationReceipt) {

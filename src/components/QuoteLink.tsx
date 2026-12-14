@@ -9,6 +9,7 @@ import { contact, site } from "@/lib/site";
 type Props = Omit<ComponentProps<"a">, "href"> & { "data-email-only"?:string; context?: string; emailBody?: string };
 
 const origins: Record<string,string> = {
+  "rig-supply-namibia":"offshore", "ship-supply-luderitz":"chandlery",
   "oil-and-gas":"offshore", "rig-mobilisation":"offshore", "seven-borealis":"offshore",
   "warehouse-to-quay":"logistics", "alongside-walvis-bay":"chandlery", "port-call-checklist":"chandlery"
 };
@@ -26,7 +27,7 @@ export function QuoteLink({ context, emailBody, children, ...props }: Props) {
     const parameters = new URLSearchParams();
     if (sources.has(slug)) parameters.set("from",slug);
     if (origins[slug]) parameters.set("category", origins[slug]);
-    if (pathname.startsWith("/brands/") || pathname.startsWith("/services/")) parameters.set("items", slug);
+    if (pathname.startsWith("/brands/") || (pathname.startsWith("/services/") && slug!=="ship-supply-luderitz")) parameters.set("items", slug);
     const query = parameters.size ? "?"+parameters.toString() : "";
     return <a {...props} href={(locale === "en" ? "" : "/"+locale)+"/contact"+query+"#rfq"} data-rfq-start>{children}</a>;
   }

@@ -1,6 +1,13 @@
 // Only the review flow needs these additional strings. Standard labels live in Intake.
 const reviewCopy = {
   en: {
+    upload: "Upload an RFQ or supply list", drag: "Drop files here or choose files", larger: "Email larger files",
+    fileTypes: "PDF, Excel, Word, CSV, TXT, PNG or JPEG", max: "5 files · 4 MB in total",
+    specify: "List the items, quantities or the work you need. You can also attach your list above.",
+    modelError: "Check the quantity and unit on each product, or remove any incomplete items.",
+    download: "Download request receipt", attachInstead: "An attachment can replace the written description.",
+    shipDetails: "Delivery details", contactDetails: "Your details", repeat: "Please quote this reference when contacting operations.",
+    receiptTitle: "Daron Namibia · Website enquiry", hint: "Complete the fields marked *. Review before sending.",
     review: "Review request", edit: "Edit request", copy: "Copy request", copied: "Copied",
     ready: "Check the details below before sending. Your files will be uploaded when you send.",
     items: "Selected products", remove: "Remove", add: "Add products or brands",
@@ -13,6 +20,13 @@ const reviewCopy = {
     included: "Files included", notes: "Include any quantities, units and specifications.",
   },
   fr: {
+    upload: "Joindre une demande de devis ou une liste", drag: "Déposez ou choisissez les fichiers", larger: "Envoyer les fichiers volumineux par e-mail",
+    fileTypes: "PDF, Excel, Word, CSV, TXT, PNG ou JPEG", max: "5 fichiers · 4 Mo au total",
+    specify: "Indiquez les articles et quantités ou les travaux demandés. Vous pouvez aussi joindre une liste ci-dessus.",
+    modelError: "Vérifiez la quantité et l’unité de chaque produit ou retirez les lignes incomplètes.",
+    download: "Télécharger le reçu de la demande", attachInstead: "Le fichier joint peut remplacer la description.",
+    shipDetails: "Livraison", contactDetails: "Vos coordonnées", repeat: "Merci de rappeler cette référence dans vos échanges avec notre équipe.",
+    receiptTitle: "Daron Namibia · Demande en ligne", hint: "Remplissez les champs marqués *. Vous pourrez vérifier la demande avant l’envoi.",
     review: "Vérifier la demande", edit: "Modifier la demande", copy: "Copier la demande", copied: "Copié",
     ready: "Vérifiez les informations avant l’envoi. Les fichiers seront transmis lors de l’envoi.",
     items: "Produits sélectionnés", remove: "Retirer", add: "Ajouter des produits ou des marques",
@@ -25,6 +39,13 @@ const reviewCopy = {
     included: "Fichiers inclus", notes: "Précisez les quantités, les unités et les spécifications.",
   },
   pt: {
+    upload: "Anexar um pedido de cotação ou lista", drag: "Arraste ou selecione os ficheiros", larger: "Enviar ficheiros maiores por e-mail",
+    fileTypes: "PDF, Excel, Word, CSV, TXT, PNG ou JPEG", max: "5 ficheiros · 4 MB no total",
+    specify: "Indique os artigos, quantidades ou serviços pretendidos. Também pode anexar a lista acima.",
+    modelError: "Verifique a quantidade e a unidade de cada produto ou remova as linhas incompletas.",
+    download: "Descarregar o comprovativo do pedido", attachInstead: "O anexo pode substituir a descrição.",
+    shipDetails: "Entrega", contactDetails: "Os seus dados", repeat: "Indique esta referência ao contactar a nossa equipa.",
+    receiptTitle: "Daron Namibia · Pedido online", hint: "Preencha os campos com *. Pode rever o pedido antes de enviar.",
     review: "Rever pedido", edit: "Editar pedido", copy: "Copiar pedido", copied: "Copiado",
     ready: "Confirme os dados antes de enviar. Os ficheiros serão carregados no momento do envio.",
     items: "Produtos selecionados", remove: "Retirar", add: "Adicionar produtos ou marcas",

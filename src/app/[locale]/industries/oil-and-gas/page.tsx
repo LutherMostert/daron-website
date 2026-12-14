@@ -1,202 +1,113 @@
-import { QuoteLink } from "@/components/QuoteLink";
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/routing";
+import { InlineRFQ } from "@/components/InlineRFQ";
+import { JsonLd } from "@/components/JsonLd";
+import { PageHero } from "@/components/PageHero";
+import { QuoteLink } from "@/components/QuoteLink";
+import { RigCampaign } from "@/components/RigCampaign";
+import { getPathname, Link } from "@/i18n/routing";
 import { getRigContent } from "@/lib/rig-content";
 import { buildMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
 
-import { Container } from "@/components/Container";
-import { RigCampaign } from "@/components/RigCampaign";
-import { InlineRFQ } from "@/components/InlineRFQ";
-import { PageHero } from "@/components/PageHero";
+const path = "/industries/oil-and-gas";
+const copy = {
+  en: {
+    title: "Offshore rig supply from Walvis Bay",
+    intro: "Daron Namibia supplies provisions, technical stores and maintenance products for offshore operations. We coordinate warehousing and quayside handover in Walvis Bay.",
+    heading: "What does the next sailing need?",
+    brief: "Give us the rig name, shore base, supply vessel and latest loading time. Split the list by rig and identify anything that must make this sailing.",
+    scopes: [
+      "Specify crew numbers, menu requirements and delivery frequency for fresh, chilled, frozen and dry stores.",
+      "Send manufacturer references, part numbers, quantities and any rules on equivalent spares.",
+      "For marine chemicals and coatings, include product names, data sheets and the required pack sizes.",
+      "Tell us where cargo will be received, what needs storage and who will accept it at the quay.",
+    ],
+  },
+  fr: {
+    title: "Ravitaillement offshore depuis Walvis Bay",
+    intro: "Daron Namibia fournit vivres, matériel technique et produits d’entretien aux plateformes offshore. Nous coordonnons le stockage et la remise à quai à Walvis Bay.",
+    heading: "Que faut-il embarquer au prochain départ ?",
+    brief: "Indiquez le nom de la plateforme, la base à terre, le navire ravitailleur et l’heure limite de chargement. Détaillez les besoins par plateforme et signalez les articles prioritaires.",
+    scopes: [
+      "Pour les produits frais, réfrigérés, surgelés et secs, indiquez l’effectif, les besoins alimentaires et la fréquence de livraison.",
+      "Précisez les marques, les références des pièces, les quantités et les conditions d’acceptation des équivalents.",
+      "Pour les produits chimiques et les revêtements marins, joignez les noms des produits, les fiches techniques et les conditionnements souhaités.",
+      "Indiquez le lieu de réception, les besoins de stockage et la personne qui prendra livraison à quai.",
+    ],
+  },
+  pt: {
+    title: "Abastecimento offshore a partir de Walvis Bay",
+    intro: "A Daron Namibia fornece provisões, material técnico e produtos de manutenção a plataformas offshore. Coordenamos a armazenagem e a entrega no cais de Walvis Bay.",
+    heading: "O que deve seguir na próxima saída?",
+    brief: "Indique a plataforma, a base em terra, o navio de apoio e a hora limite de carregamento. Separe a lista por plataforma e assinale os artigos prioritários para esta saída.",
+    scopes: [
+      "Para os produtos frescos, refrigerados, congelados e secos, indique o número de pessoas, as necessidades alimentares e a frequência das entregas.",
+      "Envie as marcas, referências das peças, quantidades e condições de aceitação de equivalentes.",
+      "Para químicos e revestimentos marítimos, envie os nomes dos produtos, as fichas técnicas e o tamanho das embalagens.",
+      "Indique o local de receção da carga, os requisitos de armazenagem e quem vai receber a mercadoria no cais.",
+    ],
+  },
+};
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Meta" });
-  return buildMetadata({
-    locale,
-    path: "/industries/oil-and-gas",
-    title: t("oilGasTitle"),
-    description: t("oilGasDescription"),
-  });
+const links = ["/services/vessel-provisions", "/services/ship-chandlery", "/services/coatings", "/services/warehousing-logistics"];
+type Props = { params: Promise<{ locale: string }> };
+
+function offshore(locale: string) {
+  return copy[locale === "fr" || locale === "pt" ? locale : "en"];
 }
 
-export default async function OilAndGasPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  const { title, intro } = offshore(locale);
+  return buildMetadata({ locale, path, title, description: intro });
+}
+
+export default async function OilAndGasPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const nav = await getTranslations("Nav");
   const home = await getTranslations("PremiumHome");
   const t = await getTranslations("OilGas");
-
-  const supported = [
-    {
-      name: "Deepsea Mira",
-      note: t("rig1Note"),
-    },
-    {
-      name: "Deepsea Bollsta",
-      note: t("rig2Note"),
-    },
-    {
-      name: "Deepsea Hercules",
-      note: t("rig3Note"),
-    },
-    {
-      name: "Transocean Marianas",
-      note: t("rig4Note"),
-    },
-  ];
-
-  const whatWeDo = [
-    {
-      title: t("supply1Title"),
-      body: t("supply1Body"),
-    },
-    {
-      title: t("supply2Title"),
-      body: t("supply2Body"),
-    },
-    {
-      title: t("supply3Title"),
-      body: t("supply3Body"),
-    },
-    {
-      title: t("supply4Title"),
-      body: t("supply4Body"),
-    },
-  ];
+  const c = offshore(locale);
 
   return (
     <div className="field-page">
       <PageHero
         eyebrow={t("heroEyebrow")}
-        title={t("heroTitle")}
-        intro={t("heroIntro")}
+        title={c.title}
+        intro={c.intro}
         image={{ src: "/images/field/008.webp" }}
         back={{ href: "/services", label: nav("services") }}
       >
         <div className="flex flex-wrap items-center gap-5">
-          <QuoteLink className="field-quote" context={t("heroEyebrow")}>
-            {t("sendRfq")} →
-          </QuoteLink>
-          <Link href="/rig-mobilisation" className="field-back">{getRigContent(locale).heroCta} →</Link>
-          <Link href="/track-record/seven-borealis" className="field-back">Seven Borealis →</Link>
+          <QuoteLink className="field-quote" context={t("heroEyebrow")}>{home("quote")} →</QuoteLink>
+          <Link href="/rig-mobilisation" className="field-back">{getRigContent(locale).resourcesLink} →</Link>
         </div>
       </PageHero>
-
-      {/* Rigs supported */}
-      <RigCampaign locale={locale} />
-      <section className="bg-white py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-            {t("rigsEyebrow")}
-          </p>
-          <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-            {t("rigsHeading")}
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--color-mute)] sm:text-lg">
-            {t("rigsBody")}
-          </p>
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2">
-            {supported.map((rig) => (
-              <li
-                key={rig.name}
-                className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-sand)] p-6"
-              >
-                <p className="font-[family-name:var(--font-poppins)] text-xl font-bold text-[var(--color-navy)]">
-                  {rig.name}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--color-mute)]">
-                  {rig.note}
-                </p>
+      <section className="field-section">
+        <div className="field-wrap">
+          <p className="field-kicker">{t("supplyEyebrow")}</p>
+          <h2>{c.heading}</h2>
+          <p className="max-w-3xl">{c.brief}</p>
+          <ul className="field-products">
+            {c.scopes.map((detail, index) => (
+              <li key={links[index]}>
+                <h3><Link className="field-link" href={links[index]}>{t("supply" + (index + 1) + "Title")} →</Link></h3>
+                <p>{detail}</p>
               </li>
             ))}
           </ul>
-        </Container>
+        </div>
       </section>
-
-      {/* Authority pull-quote */}
-      <section className="bg-[var(--color-navy)] py-16 text-white sm:py-20">
-        <Container>
-          <blockquote className="mx-auto max-w-4xl text-center font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">
-            &ldquo;{t("quote")}&rdquo;
-          </blockquote>
-          <p className="mt-6 text-center text-sm uppercase tracking-[0.2em] text-[var(--color-accent)]">
-            {t("quoteAttribution")}
-          </p>
-        </Container>
-      </section>
-
-      {/* What we supply offshore */}
-      <section className="bg-white py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-            {t("supplyEyebrow")}
-          </p>
-          <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-            {t("supplyHeading")}
-          </h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {whatWeDo.map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-[var(--color-line)] bg-white p-7 shadow-sm"
-              >
-                <h3 className="font-[family-name:var(--font-poppins)] text-xl font-bold text-[var(--color-navy)]">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[var(--color-mute)]">
-                  {item.body}
-                </p>
-              </article>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Why this matters */}
-      <section className="bg-[var(--color-sand)] py-20 sm:py-24">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:items-start">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-text)]">
-                {t("whyEyebrow")}
-              </p>
-              <h2 className="mt-3 font-[family-name:var(--font-poppins)] text-2xl font-bold leading-tight text-[var(--color-navy)] sm:text-3xl md:text-4xl">
-                {t("whyHeading")}
-              </h2>
-            </div>
-            <div className="space-y-5 text-base leading-relaxed text-[var(--color-mute)]">
-              <p>
-                <strong className="text-[var(--color-navy)]">{t("whyScale")}</strong>{" "}
-                {t("whyScaleBody")}
-              </p>
-              <p>
-                <strong className="text-[var(--color-navy)]">{t("whyPressure")}</strong>{" "}
-                {t("whyPressureBody")}
-              </p>
-              <p>
-                <strong className="text-[var(--color-navy)]">{t("whyTrack")}</strong>{" "}
-                {t("whyTrackBody")}
-              </p>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      <InlineRFQ
-        variant="navy"
-        heading={t("rfqHeading")}
-        body={home("ctaBody")}
-      />
+      <RigCampaign locale={locale} />
+      <InlineRFQ variant="navy" heading={t("rfqHeading")} body={home("ctaBody")} emailContext={c.title} />
+      <JsonLd id="ld-offshore-supply" data={{
+        "@context": "https://schema.org", "@type": "Service",
+        name: c.title, description: c.intro, serviceType: home("offshore"),
+        url: site.url + getPathname({ href: path, locale }),
+        provider: { "@type": "Organization", "@id": site.url + "/#organization", name: site.name, url: site.url },
+        areaServed: { "@type": "Country", name: "Namibia" },
+      }} />
     </div>
   );
 }

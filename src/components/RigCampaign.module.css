@@ -1,0 +1,38 @@
+.portrait {
+  position:relative;
+  aspect-ratio:4/3;
+  background:#061a2d;
+}
+.portrait img {object-fit:cover}
+.portrait figcaption {
+  position:absolute;
+  bottom:0;
+  left:0;
+  padding:.8rem 1.25rem;
+  background:#061a2d;
+  border-left:3px solid #68e4d7;
+  color:white;
+  font-size:.92rem;
+}
+.numbers {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(1rem,4vw,4rem);
+  padding-block:clamp(2rem,4vw,4rem);
+}
+.numbers div {display:flex;flex-direction:column-reverse;justify-content:end;gap:.65rem}
+.numbers dt {font-size:clamp(1rem,1.23vw,1.23rem);line-height:1.4;color:#edf4f6}
+.numbers dd {
+  font:600 clamp(3.6rem,6vw,6rem)/1 var(--font-poppins),sans-serif;
+  color:#68e4d7;
+  letter-spacing:-.05em;
+  margin-top:0;
+}
+@media(max-width:620px) {
+  .numbers {grid-template-columns:1fr;padding-block:.75rem}
+  .numbers div {display:grid;grid-template-columns:5rem 1fr;align-items:center;padding-block:1.3rem}
+  .numbers div+div {border-top:1px solid #ffffff42}
+  .numbers dd {grid-row:1;grid-column:1;font-size:2.5rem}
+  .numbers dt {grid-row:1;grid-column:2}
+  .portrait {order:2}
+}

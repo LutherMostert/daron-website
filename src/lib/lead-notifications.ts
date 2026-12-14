@@ -77,6 +77,35 @@ export async function sendOperationsEmail(args: {
   }
 }
 
+// This second notification is deliberately off by default. Never echo user
+// text, attachment names or commercial details to an unverified address.
+const acknowledgement = {
+  en: ["Enquiry received", "We have received your enquiry. Please include this reference when you contact our Walvis Bay team. Pricing, availability and delivery still require confirmation."],
+  fr: ["Demande reçue", "Votre demande a bien été reçue. Merci de rappeler cette référence lorsque vous contactez notre équipe de Walvis Bay. Les prix, la disponibilité et la livraison restent à confirmer."],
+  pt: ["Pedido recebido", "Recebemos o seu pedido. Indique esta referência ao contactar a nossa equipa de Walvis Bay. Os preços, a disponibilidade e a entrega estão sujeitos a confirmação."],
+} as const;
+
+export async function sendCustomerAcknowledgement(args: {
+  reference: string;
+  recipient: string;
+  locale: keyof typeof acknowledgement;
+}): Promise<string | undefined> {
+  const { reference, recipient, locale } = args;
+  const from = process.env.RFQ_FROM_EMAIL;
+  if (process.env.RFQ_CUSTOMER_ACK_ENABLED !== "true" || !from || /@resend\.dev\b/i.test(from)) return;
+  if (!/^(RFQ|ENQ)-\d{8}-[A-F0-9]{16}$/.test(reference) || !/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(recipient)) return;
+  if (operationsRecipients().some(address => address.toLowerCase() === recipient.toLowerCase())) return;
+  const client = getResend();
+  if (!client) return;
+  const [title, body] = acknowledgement[locale];
+  const sent = await client.emails.send({
+    from, to: [recipient], replyTo: contact.emails.operations,
+    subject: title + " | Daron Namibia | " + reference,
+    text: ["Daron Namibia", reference, "", body, "", contact.emails.operations].join("\n"),
+  }, { idempotencyKey: "daron/receipt/" + reference });
+  return sent.error ? undefined : sent.data?.id;
+}
+
 export async function postSignedWebhook(args: {
   url?: string;
   payload: string;

@@ -79,7 +79,7 @@ export function OperationGallery(){
   return <section className="wrap pad" aria-label={c.featured}>
     <div className="project">
       <div className="projMedia">
-        <Image src={s.image} alt={s.alt} width={1480} height={1110} sizes="(max-width:760px) 89vw, 48vw"/>
+        <Image fetchPriority="low" src={s.image} alt={s.alt} width={1480} height={1110} sizes="(max-width:760px) 89vw, 48vw"/>
         <Film src={s.film} className="filmLink">{c.watch}</Film>
       </div>
       <div className="copy"><div className="kicker">{c.featured}</div>
@@ -97,6 +97,22 @@ export function ServiceSelector(){
   const c=field(useLocale()),t=useTranslations("PremiumHome");
   const [active,setActive]=useState(0),[last,remember]=useState(0);
   const shot=serviceLinks[last];
+  const figure=useRef<HTMLElement>(null);
+  const [nearby,reveal]=useState(false);
+  useEffect(()=>{
+    // On a phone this photograph sits several screens below the opening.
+    // Start it one scroll ahead without competing with the first image.
+    if(typeof IntersectionObserver==="undefined"){
+      const frame=requestAnimationFrame(()=>reveal(true));
+      return ()=>cancelAnimationFrame(frame);
+    }
+    const io=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){reveal(true);io.disconnect();}
+    },{rootMargin:"0px 0px 550px"});
+    io.observe(figure.current!);
+    return ()=>io.disconnect();
+  },[]);
+  const photo=<Image src={"/images/field/"+shot[2]+".webp"} alt="" fill fetchPriority="low" sizes="(max-width:760px) 89vw, 45vw"/>;
   return <section id="services" className="dark pad"><div className="wrap serviceGrid">
     <div><div className="kicker">{t("servicesEyebrow")}</div><h2>{c.services}</h2><div id="serviceRows">
       {serviceLinks.map(([key,url,,category],i)=><div className="svc" key={key}>
@@ -109,7 +125,7 @@ export function ServiceSelector(){
         </div></div>)}
       </div><Link className="mt-6 inline-flex underline-offset-4" href="/services">{t("allServices")} →</Link>
     </div>
-    <figure className="servicePhoto"><Image src={"/images/field/"+shot[2]+".webp"} alt="" fill sizes="(max-width:760px) 89vw, 45vw"/><figcaption>{t(shot[0])}</figcaption></figure>
+    <figure ref={figure} className="servicePhoto">{nearby?photo:<noscript>{photo}</noscript>}<figcaption>{t(shot[0])}</figcaption></figure>
   </div></section>;
 }
 export function WhatsAppChoice(){return <button className="watch" onClick={()=>openPanel("whatsapp")}><Icon name="chat"/>WhatsApp</button>}

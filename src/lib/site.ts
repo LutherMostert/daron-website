@@ -183,7 +183,7 @@ export const partners: Partner[] = [
   },
   {
     name: "Hempel",
-    note: "Exclusive distributor — marine coatings",
+    note: "Authorised Hempel distributor — Namibia",
     category: "Marine chemicals & coatings",
     logo: "/images/partners/hempel.png",
     logoWidth: 1467,

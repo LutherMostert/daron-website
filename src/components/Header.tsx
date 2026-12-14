@@ -4,10 +4,17 @@ import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
 import {Link,usePathname,useRouter,routing,type Locale} from "@/i18n/routing";
 import {field,serviceLinks} from "@/lib/field";
-import {Icon,Directory,ContactOptions,openPanel} from "./FieldTools";
+import dynamic from "next/dynamic";
+import {useRfqBasket} from "@/lib/rfq-basket";
+import {Icon,ContactOptions,openPanel} from "./FieldTools";
 import {QuoteLink} from "./QuoteLink";
 
+const Directory=dynamic(()=>import("./Directory").then(m=>m.Directory),{ssr:false});
+const buyerLabels={en:"Buyers",pt:"Compras",fr:"Achats"};
+
 export function Header(){
+  const basket=useRfqBasket();
+  const [loadTools,load]=useState(false);
   const locale=useLocale() as Locale,router=useRouter(),path=usePathname();
   const c=field(locale),nav=useTranslations("Nav"),t=useTranslations("PremiumHome"),lang=useTranslations("LanguageSwitcher");
   const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[quick,setQuick]=useState(false);
@@ -24,11 +31,12 @@ export function Header(){
     function onClick(e:MouseEvent){if(e.target instanceof Node&&!menu.current?.contains(e.target))close()}
     function onKey(e:KeyboardEvent){if(e.key==="Escape"&&open){close();document.getElementById(window.innerWidth>960?"serviceMenu":"menu")?.focus()}}
     function show(e:Event){
-      close();setMode((e as CustomEvent).detail);
+      const which=(e as CustomEvent).detail;
+      close();setMode(which);if(which==="products")load(true);
       panel.current?.showModal();
       if(panel.current)panel.current.scrollTop=0;
       window.dispatchEvent(new Event("daron:film-open"));
-      requestAnimationFrame(()=>panel.current?.querySelector("input")?.focus({preventScroll:true}));
+      requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>(which==="products"?"input[type=search]":".waList a")?.focus({preventScroll:true}));
     }
     scroll();
     window.addEventListener("scroll",scroll,{passive:true});
@@ -42,6 +50,7 @@ export function Header(){
   },[home,open]);
   const links=<><Link prefetch={false} href="/brands" onClick={close}>{c.products}</Link>
     <Link prefetch={false} href="/track-record" onClick={close}>{c.projects}</Link>
+    <Link prefetch={false} href="/procurement-resources" onClick={close}>{buyerLabels[locale]}</Link>
     <Link prefetch={false} href="/about" onClick={close}>{nav("about")}</Link>
     <Link prefetch={false} href="/contact" onClick={close}>{nav("contact")}</Link></>;
   return <div className="dn">
@@ -55,7 +64,11 @@ export function Header(){
           setOpen(!open);
         }}>{nav("services")}<Icon name="down"/></button>{links}</nav>
         <div className="headtools">
-          <button className="icon" aria-label={c.search} onClick={()=>openPanel("products")}><Icon name="search"/></button>
+          <button className="icon productOpener" aria-label={c.search} onClick={()=>openPanel("products")}><Icon name="search"/></button>
+          {basket.length>0&&<button type="button" className="nav-list" aria-label={c.select+" ("+basket.length+")"} onClick={()=>openPanel("products")}>
+            <svg width="19" height="21" viewBox="0 0 20 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 4H2v16h16V4h-4M6 9h8M6 13h8M6 17h5"/><rect x="6" y="1.5" width="8" height="4" rx="1"/></svg>
+            {basket.length}
+          </button>}
           <select className="lang" value={locale} aria-label={lang("label")} onChange={e=>{close();router.replace(path+window.location.search+window.location.hash,{locale:e.target.value as Locale,scroll:false})}}>
             {routing.locales.map(l=><option key={l} value={l} lang={l}>{l.toUpperCase()}</option>)}
           </select>
@@ -79,7 +92,7 @@ export function Header(){
     <dialog id="panel" ref={panel} aria-labelledby="panelTitle" onClose={()=>window.dispatchEvent(new Event("daron:film-close"))} onClick={e=>{if(e.clientX<e.currentTarget.getBoundingClientRect().left)dismiss()}}>
       <div className="panelTop"><div className="kicker">Daron Namibia</div><button className="circ" onClick={dismiss} aria-label={c.close}><Icon name="close"/></button></div>
       <div className="panelBody"><h2 id="panelTitle">{mode==="products"?c.search:"WhatsApp"}</h2>
-        <div hidden={mode!=="products"}><Directory close={dismiss}/></div>
+        <div hidden={mode!=="products"}>{loadTools&&<Directory close={dismiss}/>}</div>
         <div hidden={mode!=="whatsapp"}><ContactOptions/></div>
       </div>
     </dialog>

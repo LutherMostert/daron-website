@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { PortPlanner } from "@/components/PortPlanner";
 import { Container } from "@/components/Container";
 import { ResourceRequestForm } from "@/components/ResourceRequestForm";
 import { getPortCallContent } from "@/lib/port-call-content";
@@ -31,6 +32,7 @@ export default async function PortCallChecklistPage({ params }: Props) {
         </Container>
       </section>
 
+      <Container><PortPlanner /></Container>
       <section className="premium-section pt-0" aria-labelledby="port-call-steps">
         <Container>
           <h2 id="port-call-steps" className="sr-only">{c.checklistHeading}</h2>

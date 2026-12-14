@@ -17,13 +17,27 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   const t=await getTranslations({locale,namespace:"Meta"});
   return buildMetadata({locale,path:"/",title:t("homeTitle"),description:t("homeDescription"),titleAbsolute:true});
 }
+const record = {
+  en: ["Offshore track record","Rigs supplied at once","Months of concurrent supply","Years on the campaign","Established in Walvis Bay","See the project"],
+  fr: ["Expérience offshore","Plateformes en simultané","Mois en simultané","Années de campagne","Création à Walvis Bay","Voir le projet"],
+  pt: ["Experiência offshore","Plataformas em simultâneo","Meses em simultâneo","Anos de campanha","Fundação em Walvis Bay","Ver o projeto"]
+} as const;
 const featured=[["hempel","Hempel","278"],["orlichem","Orlichem","280"],["katradis","Katradis","279"],["hammelmann","Hammelmann","277"]];
 export default async function HomePage({params}:Params){
   const {locale}=await params;
   setRequestLocale(locale);
   const c=field(locale),t=await getTranslations("PremiumHome"),g=await getTranslations("Growth");
+  const proof=record[locale as keyof typeof record]??record.en;
   return <div className="dn">
     <Hero/>
+    <section className="field-record" aria-label={proof[0]}>
+      <div className="wrap">
+        <dl>{["3","8+","2","2012"].map((metric,i)=><div key={metric}><dt>{proof[i+1]}</dt><dd>{metric}</dd></div>)}</dl>
+        <Link className="record-link" href="/track-record/rig-supply-namibia" prefetch={false}>
+          <span>{proof[0]}<strong>{proof[5]} <Icon/></strong></span>
+        </Link>
+      </div>
+    </section>
     <OperationGallery/>
     <ServiceSelector/>
     <section className="wrap products pad" id="brands">

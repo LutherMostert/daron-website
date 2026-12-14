@@ -12,7 +12,8 @@ function load(path, mocks = {}) {
 }
 const siteData=load('src/lib/site.ts');
 const enquiryContext=load('src/lib/enquiry-context.ts',{'./site':siteData});
-const rfq=load('src/lib/rfq.ts',{'./enquiry-context':enquiryContext});
+const productIndex=load('src/lib/product-index.ts',{'./site':siteData});
+const rfq=load('src/lib/rfq.ts',{'./enquiry-context':enquiryContext,'./product-index':productIndex});
 const sample={requestType:'enquiry',firstName:'Example Buyer',company:'Example Marine',email:'buyer@example.com',preferredContact:'Email',message:'Please send information about vessel provisions.'};
 const catalogueFile=enquiryContext.catalogueDirectory[0].file;
 

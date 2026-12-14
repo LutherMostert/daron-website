@@ -12,7 +12,8 @@ function load(path, mocks = {}) {
 }
 const siteData = load('src/lib/site.ts');
 const enquiryContext = load('src/lib/enquiry-context.ts', { './site': siteData });
-const rfq = load('src/lib/rfq.ts', { './enquiry-context': enquiryContext });
+const products = load('src/lib/product-index.ts', { './site': siteData });
+const rfq = load('src/lib/rfq.ts', { './enquiry-context': enquiryContext, './product-index': products });
 const requests = load('src/lib/resource-requests.ts', { '@/lib/rfq': rfq });
 const formLabels = load('src/lib/resource-form-content.ts');
 const vendorContent = load('src/lib/vendor-pack-content.ts');

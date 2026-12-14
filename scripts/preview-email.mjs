@@ -7,7 +7,8 @@ function load(path,dependencies={}) {
 }
 const site=load('src/lib/site.ts');
 const context=load('src/lib/enquiry-context.ts',{'./site':site});
-const {buildRfqEmail,parseContact}=load('src/lib/rfq.ts',{'./enquiry-context':context});
+const products=load('src/lib/product-index.ts',{'./site':site});
+const {buildRfqEmail,parseContact}=load('src/lib/rfq.ts',{'./enquiry-context':context,'./product-index':products});
 const sample={requestType:'enquiry',firstName:'Example Buyer',company:'Example Marine',email:'buyer@example.com',preferredContact:'Email',message:'I would like more information about your vessel supply services.\nPlease contact me by email.'};
 const examples={
  'email':{...sample},

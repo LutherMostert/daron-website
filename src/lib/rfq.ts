@@ -1,4 +1,6 @@
 import { parseCatalogueSelections, enquirySources, type CatalogueReference, type EnquirySource } from "./enquiry-context";
+import { getModel, parseModelLines, type ModelLine } from "./product-index";
+
 /** Shared intake rules and an escaped, Outlook-friendly operations notification. */
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 export const MAX_FILES = 5;
@@ -53,11 +55,18 @@ export function getRfqDefaults(query: Pick<URLSearchParams, "get" | "getAll">) {
 }
 export type ContactFields = {
   requestType: "quote" | "enquiry";
+  locale: "en" | "pt" | "fr";
+  briefSource?: "port" | "chat";
+  modelLines: (ModelLine & { brand: string; name: string; slug: string })[];
+  queue: "commercial" | "technical";
   firstName: string; surname: string; company: string; vessel: string;
   email: string; phone: string; deliveryPoint: string; urgency: string;
   category: string; items: string[]; preferredContact: string; message: string;
   catalogueSelections: CatalogueReference[]; sourceContext: string; multiLocation: string;
 };
+export function modelLabel(line: ContactFields["modelLines"][number]) {
+  return [line.brand + " " + line.name, line.quantity + " " + line.unit, line.note].filter(Boolean).join(" · ");
+}
 const single = (value: unknown, max: number) => typeof value === "string" ? value.replace(/[\r\n\t]+/g, " ").trim().slice(0, max) : "";
 export function parseContact(raw: Record<string, unknown>, hasAttachment: boolean): { fields?: ContactFields; error?: string } {
   const items = raw.items == null || raw.items === "" ? [] : typeof raw.items === "string" ? raw.items.split(",") : raw.items;
@@ -71,12 +80,27 @@ export function parseContact(raw: Record<string, unknown>, hasAttachment: boolea
   if (catalogues.error) return { error: catalogues.error };
   const source = single(raw.sourceContext, 80);
   if (source && !Object.hasOwn(enquirySources, source)) return { error: "Invalid enquiry source." };
+  const parsed = parseModelLines(raw.modelLines);
+  if (parsed.error) return { error: parsed.error };
+  // Hydrate catalogue labels from the trusted index. Browser-supplied labels
+  // must never become the source of the stored or emailed item description.
+  const modelLines: ContactFields["modelLines"] = [];
+  for (const { id, quantity, unit, note } of parsed.items) {
+    const product = getModel(id);
+    if (!product) return { error: "Unknown model." };
+    const { brand, name, slug } = product;
+    modelLines.push({ id, quantity, unit, note, brand, name, slug });
+  }
+  const category = single(raw.category, 120) || (modelLines.length ? CATEGORIES[itemCategory(modelLines[0].slug)] || "" : "");
   const fields: ContactFields = {
+    locale: raw.locale === "pt" || raw.locale === "fr" ? raw.locale : "en",
+    briefSource: raw.briefSource === "port" || raw.briefSource === "chat" ? raw.briefSource : undefined,
+    modelLines, category, queue: [3, 4, 5, 6].includes(CATEGORIES.indexOf(category)) ? "technical" : "commercial",
     requestType: raw.requestType === "quote" ? "quote" : "enquiry",
     items: [...new Set<string>(items)],
     firstName: single(raw.firstName, 120), surname: single(raw.surname, 80), company: single(raw.company, 120),
     email: single(raw.email, 160), phone: single(raw.phone, 40), vessel: single(raw.vessel, 120),
-    deliveryPoint: single(raw.deliveryPoint, 140), urgency: single(raw.urgency, 120), category: single(raw.category, 120),
+    deliveryPoint: single(raw.deliveryPoint, 140), urgency: single(raw.urgency, 120),
     preferredContact: single(raw.preferredContact, 80) || "Email",
     message: typeof raw.message === "string" ? raw.message.replace(/\r\n/g, "\n").trim().slice(0, 4000) : "",
     catalogueSelections: catalogues.items, sourceContext: source,
@@ -87,7 +111,7 @@ export function parseContact(raw: Record<string, unknown>, hasAttachment: boolea
   if (!["Email", "WhatsApp", "Phone call"].includes(fields.preferredContact)) return { error: "Choose email, WhatsApp or phone as your reply method." };
   if (fields.preferredContact !== "Email" && !/^\+[1-9]\d{6,14}$/.test(fields.phone.replace(/[\s().-]/g, ""))) return { error: "Enter a phone number with country code for WhatsApp or a call, or choose email." };
   if (fields.category && !CATEGORIES.includes(fields.category)) return { error: "Please choose a listed service." };
-  if (fields.message.length < 10 && !hasAttachment && !fields.items.length && !catalogues.items.some(item => item.detail.trim())) return { error: "Describe your requirement (at least 10 characters), add a catalogue product reference, or attach your requirement." };
+  if (fields.message.length < 10 && !hasAttachment && !fields.items.length && !modelLines.length && !catalogues.items.some(item => item.detail.trim())) return { error: "Describe your requirement (at least 10 characters), add a catalogue product reference, or attach your requirement." };
   if (fields.requestType === "quote" && !fields.category) return { error: "Choose the service you need, or select Other." };
   return { fields };
 }
@@ -99,6 +123,10 @@ export function buildRfqEmail(fields: ContactFields, reference: string, timestam
   const subject = `[${reference}] ${label} | ${fields.company}${fields.vessel ? ` | ${fields.vessel}` : ""}`;
   const missing = fields.requestType === "quote" ? [["vessel / project", fields.vessel], ["delivery point", fields.deliveryPoint], ["required date / ETA", fields.urgency]].filter(([, value]) => !value).map(([name]) => name) : [];
   const rows = [
+    ["Review queue", fields.queue === "technical" ? "Technical" : "Commercial"],
+    ["Form language", fields.locale.toUpperCase()],
+    ...(fields.briefSource ? [["Started in", fields.briefSource === "port" ? "Port call planner" : "Assistant"]] : []),
+    ...fields.modelLines.map((line, index) => ["Item " + (index + 1), modelLabel(line)]),
     ["Contact", `${fields.firstName} ${fields.surname}`.trim()], ["Company", fields.company],
     ...(fields.sourceContext ? [["Enquiry context", enquirySources[fields.sourceContext as EnquirySource]]] : []),
     ...(fields.multiLocation ? [["Multiple locations / dates", fields.multiLocation]] : []),
@@ -113,7 +141,7 @@ export function buildRfqEmail(fields: ContactFields, reference: string, timestam
   const action = fields.preferredContact === "Email" ? `Reply to this email to contact ${fields.firstName}.` : `Contact ${fields.firstName} by ${fields.preferredContact} on ${fields.phone}. Email is also available.`;
   const note = missing.length ? `Clarify before quoting: ${missing.join(", ")}.` : fields.requestType === "enquiry" ? "Information request. No quotation scope has been confirmed." : "Review the requirement and attachment before preparing a quotation.";
   const catalogueText = fields.catalogueSelections.map((item, index) => `${index + 1}. ${item.brand} — ${item.title}\nProduct / page: ${item.detail.trim() || "Please clarify"}\nQuantity / units: ${item.quantity.trim() || "Please clarify"}\nReference PDF: https://www.daron.com.na${item.file}`).join("\n\n");
-  const customerMessage = fields.message || (attachment ? "Requirement supplied in the attached file." : fields.items.length ? "See requested products below. Confirm quantities and specifications." : "See catalogue references below.");
+  const customerMessage = fields.message || (attachment ? "Requirement supplied in the attached file." : fields.modelLines.length ? "See item quantities and notes below." : fields.items.length ? "See requested products below. Confirm quantities and specifications." : "See catalogue references below.");
   const message = customerMessage + (catalogueText ? `\n\nCATALOGUE REFERENCES\n${catalogueText}\n\nCatalogue references do not confirm product selection, stock or pricing.` : "");
   const catalogueHtml = fields.catalogueSelections.length ? `<h2 style="margin-top:28px;font-size:16px">Catalogue references</h2>${fields.catalogueSelections.map(item => `<p style="padding:16px;background:#f4f2ed;font-size:14px;line-height:1.8;word-break:break-word"><strong>${escapeHtml(item.brand)} — ${escapeHtml(item.title)}</strong><br>Product / page: ${escapeHtml(item.detail.trim() || "Please clarify")}<br>Quantity / units: ${escapeHtml(item.quantity.trim() || "Please clarify")}<br><a href="https://www.daron.com.na${escapeHtml(item.file)}" style="color:#0a5965">Open reference PDF →</a></p>`).join("")}<p style="font-size:12px;color:#526174">Catalogue references do not confirm product selection, stock or pricing.</p>` : "";
   const text = ["DARON NAMIBIA", `${label} — ${reference}`, action, note, "", "CUSTOMER'S MESSAGE", message, "", ...rows.map(([key, value]) => `${key}: ${value}`), "", "Submitted through the website. Customer details and claims are not independently verified."].join("\n");
