@@ -465,3 +465,18 @@ main > .dn{background:white}
 }
 @media(max-width:375px){.dn #mast .headtools{gap:1px}.dn #mast .lang{width:38px}.dn .hero .actions .button{padding-inline:10px}}
 @media(prefers-reduced-motion:no-preference){.mobile-dock:not([hidden]){animation:buyer-dock .22s ease-out both}@keyframes buyer-dock{from{transform:translateY(100%)}to{transform:translateY(0)}}}
+
+/* Home banner remains in the reading order and never covers the film or RFQ. */
+.dn .home-notice{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-items:center;padding-block:24px;border-bottom:1px solid var(--line)}
+.dn .home-notice h2{font-size:1rem;line-height:1.35;letter-spacing:normal}
+.dn .home-notice p{margin:.45rem 0 0;font-size:.9rem;line-height:1.55;color:#415766}
+.dn .home-notice a{color:var(--sea);text-decoration:underline}
+.dn .home-notice>div{grid-area:1 / 2 / 3 / 3;margin:0}
+.dn .home-notice button{min-height:44px;text-align:center;padding-inline:1rem;border:2px solid var(--ink);border-radius:999px;background:white;color:var(--ink)}
+.dn .home-notice button:last-child{background:var(--ink);color:white}
+.dn .home-notice button:hover{border-color:var(--sea);background:var(--sea);color:white}
+@media(max-width:900px){
+ .dn .home-notice{display:block}
+ .dn .home-notice>div{margin-top:16px}
+ .dn .home-notice button{padding-inline:.5rem}
+}

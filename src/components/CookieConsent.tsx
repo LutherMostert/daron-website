@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
+import { Link, usePathname } from "@/i18n/routing";
 import { GoogleAnalytics } from "./GoogleAnalytics";
 import {
   onOpenCookieSettings,
@@ -12,17 +13,31 @@ import {
   type ConsentState,
 } from "@/lib/consent";
 
+// The shared layout can render before a client navigation inserts the new
+// homepage. Subscribe only while waiting for a home placement or its replacement.
+function watchHomeSlot(refresh: () => void) {
+  const main = document.getElementById("main");
+  if (!main) return () => {};
+  const observer = new MutationObserver(refresh);
+  observer.observe(main, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+const noSlot = () => null;
+const findSlot = () => document.getElementById("home-consent");
+const inactive = () => () => {};
+
 /**
  * Cookie banner + consent-gated Google Analytics loader.
  *
  * - Nothing from Google loads until the visitor clicks Accept.
  * - Accept and Decline are equal-weight buttons (no dark patterns).
  * - The choice persists; "Cookie settings" in the footer reopens the banner.
- * - Mobile: sits above the sticky RFQ/Call/Chat bar. Desktop: bottom-left,
- *   clear of the chat button (bottom-right).
+ * - First visit on home: inline after the project figures, so quotation
+ *   controls stay clear. Footer settings always reopen at the viewport.
  */
 export function CookieConsent({ measurementId }: { measurementId: string }) {
   const t = useTranslations("Cookies");
+  const home = usePathname() === "/";
   const consent = useSyncExternalStore<ConsentState | "pending">(
     subscribeConsent,
     readConsent,
@@ -39,17 +54,15 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
 
   const showBanner = consent === "unset" || (reopened && consent !== "pending");
 
-  return (
-    <>
-      {consent === "granted" && <GoogleAnalytics measurementId={measurementId} />}
-
-      {showBanner && (
+  const inline = showBanner && home && !reopened;
+  const slot = useSyncExternalStore(inline ? watchHomeSlot : inactive, inline ? findSlot : noSlot, noSlot);
+  const notice = showBanner && (!inline || slot) && (
         <div
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-consent-title"
           aria-describedby="cookie-consent-body"
-          className="fixed inset-x-3 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-[45] rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-2xl sm:inset-x-auto sm:left-6 sm:max-w-md xl:bottom-6"
+          className={slot ? "home-notice" : "fixed inset-x-3 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-[45] rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-2xl sm:inset-x-auto sm:left-6 sm:max-w-md xl:bottom-6"}
         >
           <h2
             id="cookie-consent-title"
@@ -86,7 +99,11 @@ export function CookieConsent({ measurementId }: { measurementId: string }) {
             </button>
           </div>
         </div>
-      )}
+  );
+  return (
+    <>
+      {consent === "granted" && <GoogleAnalytics measurementId={measurementId} />}
+      {slot ? createPortal(notice, slot) : notice}
     </>
   );
 }

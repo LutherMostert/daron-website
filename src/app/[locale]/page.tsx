@@ -38,6 +38,7 @@ export default async function HomePage({params}:Params){
         </Link>
       </div>
     </section>
+    <div id="home-consent" className="wrap" />
     <OperationGallery/>
     <ServiceSelector/>
     <section className="wrap products pad" id="brands">
